@@ -214,6 +214,9 @@ function ta_news_archive_html() {
 }
 
 function ta_news_single_html() {
+	if ( false !== strpos( (string) get_post_field( 'post_content', get_the_ID() ), 'class="ts"' ) ) {
+		return ta_story_single_html();
+	}
 	ob_start();
 	?>
 <article class="ta-article">
@@ -231,6 +234,22 @@ function ta_news_single_html() {
 	?>
 </article>
 	<?php
+	echo do_shortcode( '[ta_newsletter]' ); // phpcs:ignore
+	return ob_get_clean();
+}
+
+
+/** Feature articles written with the .ts story blocks run full width, with their own hero. */
+function ta_story_single_html() {
+	ob_start();
+	the_content();
+	echo '<div class="ts-after">';
+	echo ta_share_html(); // phpcs:ignore
+	$more = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 3, 'post__not_in' => array( get_the_ID() ) ) );
+	if ( $more ) {
+		echo '<h2 class="ta-h2">More news</h2><div class="ta-cards">' . implode( '', array_map( 'ta_news_card', $more ) ) . '</div>'; // phpcs:ignore
+	}
+	echo '</div>';
 	echo do_shortcode( '[ta_newsletter]' ); // phpcs:ignore
 	return ob_get_clean();
 }
