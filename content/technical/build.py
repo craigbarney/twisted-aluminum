@@ -1,7 +1,9 @@
 """Builds the Technical guide pages for twistedaluminum.com in the magazine (.ts) layout.
 Figures use {{path|alt|caption}} placeholders (path relative to content/images, or plugin:<file>),
 swapped for Media-library URLs on upload. Diagrams are inline SVG drawn here."""
-import json, math, os
+import json, math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'spec'))
+import spec_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CU, INK, MUTE, LINE = '#c25a2c', '#1d1d1c', '#5f5f5c', '#dcdad6'
@@ -10,12 +12,14 @@ FONT = "font-family='Inter,Arial,sans-serif'"
 PAGES = [  # key, slug, short name, title
     ('technical', '/technical/', 'Overview', 'Technical guide to twisted aluminum fins'),
     ('twisting-guide', '/technical/twisting-guide/', 'Twisting guide', 'Twisting guide: angle, pitch, direction and the width rule'),
+    ('design-options', '/technical/design-options/', 'Design options', 'Design options for twisted fin façades: patterns, spans, angles and kinetic fins'),
     ('profiles', '/technical/profiles/', 'Profiles', 'Profiles and custom extrusions for twisting'),
     ('lengths-and-jointing', '/technical/lengths-and-jointing/', 'Lengths and jointing', 'Lengths and jointing of twisted fins'),
     ('engineering', '/technical/engineering/', 'Engineering', 'Engineering twisted fins: wind loads, analysis and PE-ready calculations'),
     ('system-and-installation', '/technical/system-and-installation/', 'System and installation', 'Twisted fin system: brackets, fixings and installation'),
     ('finishes', '/technical/finishes/', 'Finishes', 'Finishes for twisted aluminum: powder coating and anodizing'),
     ('manufacturing-and-shipping', '/technical/manufacturing-and-shipping/', 'Manufacturing and shipping', 'Manufacturing and shipping twisted aluminum fins'),
+    ('specification', '/technical/specification/', 'Specification', 'Twisted aluminum fin specification: spec sheet and guide specification 10 71 13'),
 ]
 SLUG = {k: s for k, s, n, t in PAGES}
 
@@ -293,6 +297,130 @@ def svg_joint():
     return svg_wrap(900, 232, b, 'Exploded view of the joint between two fin sections')
 
 
+
+PROF = json.load(open(os.path.join(HERE, 'profiles.json')))
+PDATA = [  # name, kg/m, surface m2/m, cells
+    ('100x22.5', 1.230, 0.209, 1), ('150x30', 2.678, 0.311, 3), ('200x35', 3.991, 0.411, 3),
+    ('225x40', 4.515, 0.464, 3), ('250x40', 4.914, 0.513, 3), ('275x45', 7.038, 0.566, 3),
+    ('300x45', 7.559, 0.615, 3), ('400x56', 9.927, 0.818, 3), ('500x69', 12.467, 1.023, 3)]
+
+
+def pid(n):
+    return 'tp' + n.replace('.', '-')
+
+
+def prof_symbols():
+    syms = ''.join(f'<symbol id="{pid(n)}" viewBox="-2 -2 {v["w"] + 4} {v["h"] + 4}"><path d="{v["d"]}" fill="none" stroke="#3d4146" stroke-width="1.1" vector-effect="non-scaling-stroke"/></symbol>'
+                   for n, v in PROF.items())
+    return f'<svg width="0" height="0" style="position: absolute" aria-hidden="true">{syms}</svg>'
+
+
+def inch(mm):
+    v = mm / 25.4
+    return f'{v:.1f}'.rstrip('0').rstrip('.')
+
+
+def prof_lineup():
+    y, body = 0, ''
+    for n, v in PROF.items():
+        w, h = v['w'], v['h']
+        body += (f'<use href="#{pid(n)}" x="70" y="{y}" width="{w + 4}" height="{h + 4}"/>'
+                 f'<text x="60" y="{y + h / 2 + 5:.1f}" text-anchor="end" {FONT} font-size="13" font-weight="700" fill="{INK}">{w:g}</text>')
+        y += h + 14
+    # 420 clamp line
+    body += (f'<line x1="{70 + 420}" y1="-6" x2="{70 + 420}" y2="{y}" stroke="{CU}" stroke-width="1.5" stroke-dasharray="5 4"/>'
+             f'<text x="{70 + 424}" y="{y - 4}" {FONT} font-size="12" font-weight="700" fill="{CU}">420 mm clamp</text>')
+    return svg_wrap(590, y + 6, body, 'The nine standard aerofoil profiles drawn to the same scale')
+
+
+def prof_table():
+    rows = ''
+    for n, kg, m2, cells in PDATA:
+        v = PROF[n]
+        w, h = v['w'], v['h']
+        tw = 'Anywhere' if w <= 420 else 'End to end'
+        rows += (f'<tr><td><svg class="ts-pthumb" viewBox="0 0 {w + 4} {h + 4}" style="width: {w / 500 * 100:.0f}%"><use href="#{pid(n)}"/></svg>'
+                 f'<strong>{w:g} × {h:g}</strong></td>'
+                 f'<td>{w:g} × {h:g} mm<br><span>{inch(w)} × {inch(h)} in</span></td>'
+                 f'<td>{"Single cell" if cells == 1 else "3 cells, 2 ribs"}</td>'
+                 f'<td>{kg:.2f} kg/m<br><span>{kg * 0.67197:.2f} lb/ft</span></td>'
+                 f'<td>{m2:.3f} m²/m<br><span>{m2 * 3.28084:.2f} ft²/ft</span></td>'
+                 f'<td>{tw}</td></tr>')
+    return ('<div class="ts-tablewrap"><table class="ts-spec ts-ptable"><thead><tr><th>Profile</th><th>Size</th><th>Section</th><th>Weight</th><th>Surface</th><th>Twist</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
+
+
+def vfin_elev(starts, length=220, width=22, gap=44, ang=180, x0=30, y0=20, pitch=0.3):
+    """Elevation of vertical fins; starts = position (0..1) of each fin's twist."""
+    out = ''
+    for i, st in enumerate(starts):
+        a, b = max(0, st), min(1, st + pitch)
+        g = ribbon(0, 0, length, width, ramp(a, b, ang), n=90, start=-25, view=20)
+        out += f'<g transform="translate({x0 + i * gap} {y0 + length}) rotate(-90)">{g}</g>'
+    return out
+
+
+def svg_patterns():
+    n = 8
+    pats = [('Wave', [0.35 + 0.25 * math.sin(i / (n - 1) * 2 * math.pi) for i in range(n)]),
+            ('Gradient', [0.1 + 0.55 * i / (n - 1) for i in range(n)]),
+            ('Random', [0.55, 0.15, 0.4, 0.62, 0.22, 0.48, 0.3, 0.58]),
+            ('Aligned', [0.35] * n)]
+    body = ''
+    for k, (lab, st) in enumerate(pats):
+        ox = k * 440 % 880
+        oy = (k // 2) * 300
+        body += f'<g transform="translate({ox} {oy})">' + vfin_elev(st, x0=60, gap=44) + f'<text x="60" y="268" {FONT} font-size="16" font-weight="800" fill="{INK}">{lab}</text></g>'
+    return svg_wrap(880, 590, body, 'Four twist patterns: wave, gradient, random and aligned')
+
+
+def svg_spans():
+    b = ''
+    fl = [50, 175, 300]
+    def fins(x0, y1, y2, n=7, w=24):
+        out = ''
+        for i in range(n):
+            g = ribbon(0, 0, y2 - y1, w, ramp(0.3, 0.7, 180), n=70, start=-25, view=20)
+            out += f'<g transform="translate({x0 + i * 46} {y2}) rotate(-90)">{g}</g>'
+        return out
+    # left panel
+    for y in fl:
+        b += f'<rect x="20" y="{y}" width="390" height="12" fill="#bdbab5"/>'
+    b += fins(50, fl[0] + 12, fl[1]) + fins(50, fl[1] + 12, fl[2])
+    b += f'<text x="20" y="34" {FONT} font-size="15" font-weight="800" fill="{INK}">Floor to floor</text>'
+    # right panel
+    b += f'<rect x="490" y="{fl[0] + 12}" width="390" height="{fl[2] - fl[0] - 12}" fill="#e3ebf0"/>'
+    b += f'<rect x="490" y="{fl[1]}" width="40" height="12" fill="#bdbab5"/>'
+    for y in (fl[0], fl[2]):
+        b += f'<rect x="490" y="{y}" width="390" height="12" fill="#bdbab5"/>'
+    b += fins(560, fl[0] + 12, fl[2], w=30)
+    b += f'<text x="490" y="34" {FONT} font-size="15" font-weight="800" fill="{INK}">Double height – past a tall window</text>'
+    b += f'<text x="880" y="{fl[2] + 36}" text-anchor="end" {FONT} font-size="13" fill="{MUTE}">fixed at the floors above and below</text>'
+    b += f'<text x="20" y="{fl[2] + 36}" {FONT} font-size="13" fill="{MUTE}">fixed at each slab</text>'
+    return svg_wrap(900, 350, b, 'Fins spanning floor to floor, and double height past a tall window')
+
+
+def svg_kinetic():
+    b = ''
+    for k, (lab, rot) in enumerate([('Morning', -35), ('Midday', 0), ('Afternoon', 35)]):
+        ox = 30 + k * 290
+        b += f'<g transform="translate({ox} 0)">'
+        for i in range(5):
+            cx, cy = 40 + i * 48, 90
+            b += f'<g transform="translate({cx} {cy}) rotate({rot})"><ellipse rx="21" ry="5" fill="#9aa0a6"/></g>'
+        sx = 140 + rot * 3.2
+        b += f'<circle cx="{sx:.0f}" cy="22" r="10" fill="#e9b949"/><text x="140" y="140" text-anchor="middle" {FONT} font-size="14" font-weight="700" fill="{INK}">{lab}</text></g>'
+    b += f'<text x="450" y="172" text-anchor="middle" {FONT} font-size="13" fill="{MUTE}">Plan view – each fin turns on its own axis to follow the sun</text>'
+    return svg_wrap(900, 184, b, 'Motorised fins turning to follow the sun through the day')
+
+
+
+DOWNLOADS = ('<div class="ts-cards">'
+    '<a class="ts-card ts-dl" href="[[file:spec/twisted-aluminum-spec-sheet.pdf]]" download><p class="ts-big">PDF</p><h3>Specification sheet</h3><p>Two pages: key figures, the nine standard profiles, materials, finishes and engineering.</p></a>'
+    '<a class="ts-card ts-dl" href="[[file:spec/twisted-aluminum-spec-10-71-13.docx]]" download><p class="ts-big">DOCX</p><h3>Guide specification</h3><p>Section 10 71 13 in Word, ready to edit into your project specification.</p></a>'
+    '<a class="ts-card ts-dl" href="[[file:spec/twisted-aluminum-spec-10-71-13.txt]]" download><p class="ts-big">TXT</p><h3>Plain text</h3><p>The same guide specification as plain text, for any spec-writing software.</p></a>'
+    '</div>')
+
 # ---------- pages ----------
 P = {}
 
@@ -307,27 +435,32 @@ P['technical'] = page('technical',
         ('4×', '', 'width – the typical tightest 90° twist; 3× after a trial'),
         ('12', ' m', '(39 ft) – one twisted length in mill finish'),
     ])),
-    chapter('<p class="ts-num">IN THIS GUIDE</p><h2>Seven chapters, start anywhere</h2><div class="ts-guide">' + ''.join(
+    chapter('<p class="ts-num">IN THIS GUIDE</p><h2>Eight chapters, start anywhere</h2><div class="ts-guide">' + ''.join(
         f'<a class="ts-gcard" href="{SLUG[k]}"><figure>{img(p, a)}</figure><div><p class="ts-num">{i:02d}</p><h3>{h}</h3><p>{d}</p></div></a>'
         for i, (k, p, a, h, d) in enumerate([
             ('twisting-guide', 'styne/styne-twist-detail.jpg', 'Close-up of a twisted fin surface', 'Twisting guide', 'Angle, pitch, direction and the width rule that decides how tight a twist can be.'),
-            ('profiles', 'technical/500mm-mock-up.jpg', 'Full-height mock-up of 500 mm wide twisted profiles', 'Profiles', 'Flat blades, hollow sections, aerofoils – and custom extrusions.'),
+            ('design-options', 'plugin:carpark-fins-polished-1.jpg', 'Polished twisted fins on a car park', 'Design options', 'Patterns, spans, angles and spacing – and fins that move with the sun.'),
+            ('profiles', 'technical/500mm-mock-up.jpg', 'Full-height mock-up of 500 mm wide twisted profiles', 'Profiles', 'Nine standard aerofoil sections, 100 to 500 mm (4 to 20 in).'),
             ('lengths-and-jointing', 'styne/styne-fins-row.jpg', 'A row of long twisted fins', 'Lengths and jointing', 'How long one piece can be, and how longer runs join without a step.'),
             ('engineering', 'technical/fea-equivalent-stress.jpg', 'Finite element analysis of a twisted fin', 'Engineering', 'Site wind loads, analysis and a PE-ready calculation package.'),
             ('system-and-installation', 'plugin:carpark-fins-test-build.jpg', 'Test build of twisted fins in the factory', 'System and installation', 'Brackets, fixings and the installation sequence.'),
             ('finishes', 'technical/robot-polishing.jpg', 'Robot polishing a twisted fin', 'Finishes', 'Powder coat, anodizing, polishing – and how coating warranties work.'),
             ('manufacturing-and-shipping', 'technical/crates.jpg', 'Crated twisted fins ready to ship', 'Manufacturing and shipping', 'Twisting, heat treatment, 5-axis machining and crating.'),
-        ], 1)) + '<a class="ts-gcard ts-gcta" href="/designer/"><div><p class="ts-num">TRY IT</p><h3>Wall Designer</h3><p>Draw a fin wall, and every fin is checked against these rules as you go.</p><span class="ta-btn">Open the Wall Designer</span></div></a></div>', style='background: var(--ta-sand)'),
+        ], 1)) + '</div>', style='background: var(--ta-sand)'),
+    chapter('<p class="ts-num">SPECIFY IT</p><h2>Spec sheet and guide specification</h2>' + DOWNLOADS + '<p style="margin-top: 20px"><a href="/technical/specification/">Read the guide specification online →</a></p>', cls='ts-dark'),
     chapter(split('<div class="ts-text"><p class="ts-num">AT A GLANCE</p><h2>Specification summary</h2><p>The standard values we design to. Anything outside them is a conversation, not a no – call us and we will tell you what it takes.</p></div>',
                   spec([['Alloy', '6063 aluminum, twisted in T4 and aged to T6'],
-                        ['Profile widths', 'Standard profiles up to 500 mm (20 in)'],
+                        ['Standard profiles', 'Nine aerofoil sections, 100 – 500 mm (4 – 20 in)'],
+                        ['Brackets and fixings', '316L stainless steel'],
+                        ['Spans', 'Floor to floor; double height where needed'],
                         ['Twist anywhere', 'Up to 420 mm (16.5 in) wide'],
                         ['Twist end to end', 'Up to 762 mm (30 in) standard tooling; 1 m (39 in) dedicated tooling'],
                         ['Tightest twist', '90° over 4 × width; 3 × after a trial'],
                         ['Twists per fin', 'Several, with changes of direction'],
                         ['Length', '12 m (39 ft) mill finish; about 7.3 m (24 ft) finished'],
                         ['Finishes', 'AAMA 2604 / 2605 powder coat, AAMA 611 anodizing, polished'],
-                        ['Engineering', 'Site wind loads, analysis, PE-ready package']]), align='start')),
+                        ['Engineering', 'Site wind loads, analysis, PE-ready package'],
+                        ['Kinetic option', 'Motorised fins that turn to follow the sun']]), align='start')),
 )
 
 P['twisting-guide'] = page('twisting-guide',
@@ -367,32 +500,61 @@ P['twisting-guide'] = page('twisting-guide',
     ]), cls='ts-dark'),
 )
 
+P['design-options'] = page('design-options',
+    hero('plugin:carpark-fins-polished-1.jpg', 'Polished twisted aerofoil fins on a car park façade', '', 'Design options',
+         'Pattern, span, angle, spacing – and whether the fins move. The choices that shape a twisted fin façade.'),
+    tnav('design-options'),
+    intro('Every twisted fin wall starts with the same few decisions. Here they are in the order we usually make them with a design team – each one can be tried in the Wall Designer before you commit.'),
+    chapter('<p class="ts-num">01 — PATTERN</p><h2>Where each fin turns</h2>'
+            '<div class="ts-text"><p style="max-width: 46em">Moving the twist up or down from fin to fin is what makes a façade read as a wave, a gradient or a scatter. Fin heights can vary too.</p></div>' + diagram(svg_patterns())),
+    chapter(split('<div class="ts-text"><p class="ts-num">02 — SPAN</p><h2>Floor to floor, or double height</h2>'
+                  '<p>Fins usually span floor to floor, fixed at each slab. Where a floor has large windows, fins can run double height past it, fixed at the floors above and below.</p>'
+                  '</div>', '<div class="ts-text"><p>Every span is checked for the site wind load as part of our <a href="/technical/engineering/">engineering</a>.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_spans()) + '</div>', style='background: var(--ta-sand)'),
+    chapter('<p class="ts-num">03 — ANGLE AND SPACING</p><h2>How the wall shades and how it frames the view</h2>' + cards([
+        {'big': '0° – 45°', 'h': 'Fin angle', 'p': 'Angled brackets set the base angle of each fin – typically 0°, 15°, 30° or 45° – and the twist turns it from there.'},
+        {'big': 'Spacing', 'h': 'Fin centers', 'p': 'Closer fins give more shade and privacy; wider spacing opens the view. The twist changes the balance from the bottom of each fin to the top.'},
+        {'big': 'Width', 'h': 'Profile size', 'p': 'Choose from nine standard <a href="/technical/profiles/">aerofoil sections</a>, 100 to 500 mm (4 to 20 in), or a custom extrusion.'},
+    ])),
+    chapter(split('<div class="ts-text"><p class="ts-num">04 — FIXED OR KINETIC</p><h2>Fins that follow the sun</h2>'
+                  '<p>Twisted fins can be motorised to turn on their own axis – following the sun through the day, closing for glare and opening for the view, or responding to the building management system.</p>'
+                  '</div>', '<div class="ts-text"><p>The drive is added to the same fins and brackets, so a kinetic façade costs far less than it looks. We design the drive and controls for each project.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_kinetic()) + '</div>', cls='ts-dark'),
+    chapter(split(media('plugin:carpark-fins-test-build.jpg', 'Twisted fins trial-assembled in the factory', 'Trial assembly in our factory', 'tall'),
+                  text('05 — CORNERS, ENDS AND TOLERANCES', 'Details worked out before site',
+                       'Corners, returns, fin ends and the junction with the building are detailed for each project, along with how the fixings take up site tolerances.',
+                       'Larger projects can be trial-assembled in our factory first, so the fit is proven before anything ships.'), rev=True)),
+)
+
 P['profiles'] = page('profiles',
     hero('technical/500mm-mock-up.jpg', 'Full-height mock-up of 500 mm wide twisted profiles in the factory', '', 'Profiles and custom extrusions',
-         'A family of proven extrusions designed for twisting, joining and fixing – and bespoke sections when a standard one is not the right fit.'),
+         'Nine standard aerofoil sections from 100 to 500 mm (4 to 20 in) – designed for twisting, joining and fixing – and bespoke sections when you need one.'),
     tnav('profiles'),
-    facts([('Standard widths', 'Up to 500 mm (20 in)'), ('Alloy', '6063, T4 → T6'), ('Joining and fixing', 'Built into every profile'), ('Custom', 'Bespoke dies on request')]),
-    chapter('<p class="ts-num">01 — STANDARD RANGE</p><h2>Three families</h2>' + cards([
-        {'svg': svg_wrap(320, 90, '<rect x="20" y="40" width="280" height="10" rx="3" fill="#b9bdc1"/>', 'Flat blade section'), 'h': 'Flat blade', 'p': 'Light screens and interiors. The simplest and most economical twist.'},
-        {'svg': svg_wrap(320, 90, '<rect x="40" y="22" width="240" height="46" rx="4" fill="none" stroke="#9aa0a6" stroke-width="7"/>', 'Rectangular hollow section'), 'h': 'Rectangular hollow', 'p': 'Stiffer fins for longer spans and exterior screens.'},
-        {'svg': svg_wrap(320, 90, '<path d="M 20 45 C 60 12, 170 14, 300 40 L 300 50 C 170 76, 60 78, 20 45 Z" fill="none" stroke="#9aa0a6" stroke-width="6"/><line x1="110" y1="24" x2="110" y2="66" stroke="#9aa0a6" stroke-width="5"/><line x1="200" y1="27" x2="200" y2="63" stroke="#9aa0a6" stroke-width="5"/>', 'Multi-cell aerofoil section'), 'h': 'Multi-cell aerofoil', 'p': 'Large façade fins, stiff enough to span between floors, with crisp leading and trailing edges.'},
-    ])),
-    chapter(split(media('technical/aerofoil-section-drawing.jpg', 'Cross-section drawing of a multi-cell aerofoil profile', 'Standard multi-cell aerofoil', 'contain'),
-                  text('02 — BUILT IN', 'Joining and fixing already worked out',
-                       'Every profile in the range has internal features for joining and fixing, so brackets and joints are already designed before your project starts.',
-                       'Up to 420 mm (16.5 in) the twist can sit anywhere along the fin; wider profiles twist end to end – up to 1 m (39 in) with dedicated tooling.')), style='background: var(--ta-sand)'),
-    '<section class="ts-chapter"><div class="ts-wrap"><div class="ts-mosaic">'
+    prof_symbols(),
+    facts([('Standard range', '9 aerofoil sections'), ('Widths', '100 – 500 mm (4 – 20 in)'), ('Material', 'Aluminum, internal ribs'), ('Brackets and fixings', '316L stainless steel')]),
+    chapter(split('<div class="ts-text"><p class="ts-num">01 — THE STANDARD RANGE</p><h2>One family, nine sizes</h2>'
+                  '<p>Every standard profile is a hollow aerofoil extrusion. From 150 mm (6 in) up, two internal ribs split the section into three cells – stiff enough to span floor to floor, light enough to twist cleanly.</p>'
+                  '</div>', '<div class="ts-text"><p>Fixing channels run along each section, so brackets and joints are already worked out. All nine twist; up to 400 mm (16 in) the twist can sit anywhere along the fin, and the 500 mm (20 in) section twists end to end.</p></div>', align='end') +
+            '<div style="margin: 32px auto 0; max-width: 760px">' + diagram(prof_lineup(), 'All nine sections drawn to the same scale. The dashed line is the width of our twisting clamp.') + '</div>'),
+    chapter('<p class="ts-num">02 — SIZES AND WEIGHTS</p><h2>The range in numbers</h2>' + prof_table() +
+            '<p class="ts-note" style="margin-top: 18px">Weights and surface areas are for the bare extrusion, per meter (per foot), from our section drawings. Twist “anywhere” means the profile fits our 420 mm (16.5 in) twisting clamp.</p>', style='background: var(--ta-sand)'),
+    chapter(split(media('technical/aerofoil-profile-ends.jpg', 'Ends of twisted multi-cell aerofoil profiles', 'Ribbed aerofoil sections after twisting'),
+                  '<div class="ts-text"><p class="ts-num">03 — MATERIALS</p><h2>Aluminum fins, stainless fixings</h2>' +
+                  spec([['Fins', 'Extruded aluminum aerofoil with internal ribs – twisted in the T4 temper, then aged to T6'],
+                        ['Brackets', '316L stainless steel'],
+                        ['Fixings', '316L stainless steel bolts, washers and nuts'],
+                        ['Isolation', 'Isolation sheets between dissimilar metals'],
+                        ['Finish', 'Powder coat, anodizing or polished – see <a href="/technical/finishes/">Finishes</a>']]) + '</div>')),
+    '<section class="ts-chapter" style="padding-top: 0"><div class="ts-wrap"><div class="ts-mosaic">'
     f'<figure>{img("technical/500mm-mock-up.jpg", "Full-height mock-up of 500 mm wide twisted profiles", "A full-height mock-up of 500 mm (20 in) profiles")}</figure>'
-    f'<figure>{img("technical/aerofoil-profile-ends.jpg", "Ends of twisted multi-cell aerofoil profiles", "Multi-cell aerofoil ends")}</figure>'
+    f'<figure>{img("styne/styne-twist-detail.jpg", "Close-up of the smooth surface of twisted aerofoil fins", "No kinks, no flats")}</figure>'
     f'<figure>{img("styne/styne-twisting-line-crop.jpg", "Twisted hollow aerofoil fins on trestles", "Hollow sections after twisting")}</figure>'
     '</div></div></section>',
-    chapter('<p class="ts-num">03 — CUSTOM EXTRUSIONS</p><h2>When standard is not right</h2><div class="ts-text"><p style="max-width: 46em">We design a bespoke extrusion with your team – shaped for the twist you want, for strength under load, for how it fixes back to the structure and for the finish you specify.</p></div>' + steps([
+    chapter('<p class="ts-num">04 — CUSTOM EXTRUSIONS</p><h2>When standard is not right</h2><div class="ts-text"><p style="max-width: 46em">We design a bespoke extrusion with your team – shaped for the twist you want, for strength under load, for how it fixes back to the structure and for the finish you specify.</p></div>' + steps([
         ('Concept', 'Your design intent, sightlines and key dimensions.'),
         ('Section design', 'Wall thickness, cells and fixing features modeled for twisting and for load.'),
         ('Die', 'The extrusion die is made to the approved section.'),
         ('First article', 'A trial twist is made and inspected before production begins.'),
     ]), cls='ts-dark'),
-    chapter(split('<div class="ts-text"><p class="ts-num">04 — CAD AND BIM</p><h2>Models for your drawings</h2><p>CAD models of our standard profiles are in the <a href="/architects-engineers-contractors/#downloads">downloads library</a>. A BIM library is in development.</p></div>',
+    chapter(split('<div class="ts-text"><p class="ts-num">05 — CAD AND BIM</p><h2>Models for your drawings</h2><p>CAD models of our standard profiles are in the <a href="/architects-engineers-contractors/#downloads">downloads library</a>. A BIM library is in development.</p></div>',
                   '<div class="ts-text"><p><a class="ta-btn" href="/architects-engineers-contractors/#downloads">Go to downloads</a></p></div>', align='center')),
 )
 
@@ -434,7 +596,9 @@ P['engineering'] = page('engineering',
             '<div class="ts-text"><p>A twisted profile does not behave like a straight one. We model the actual twisted shape with finite element analysis and check stress and deflection under the design load.</p></div></div>'
             '<div class="ts-pair">' + media('technical/fea-equivalent-stress.jpg', 'Finite element analysis of a twisted fin showing equivalent stress', 'Equivalent stress', 'contain') +
             media('technical/fea-total-deformation.jpg', 'Finite element analysis showing total deformation of a twisted fin under load', 'Total deformation under design load', 'contain') + '</div>', style='background: var(--ta-sand)'),
-    chapter(split('<div class="ts-text"><p class="ts-num">03 — THE PACKAGE</p><h2>A PE-ready package</h2><p>We prepare calculations and drawings ready for review and stamping by the project’s licensed Professional Engineer, so your engineer of record starts from a complete, checked design.</p><p class="ts-note">Stamping is by the project’s licensed Professional Engineer.</p></div>',
+    chapter(split('<div class="ts-text"><p class="ts-num">03 — SPANS</p><h2>Floor to floor, or double height</h2><p>Fins usually span floor to floor, fixed at each slab. Where a floor has large windows, fins can run double height past it.</p></div>',
+                  '<div class="ts-text"><p>The span each profile can take depends on the wind load at that part of the façade, so we check every span for the site rather than quoting a single figure.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_spans()) + '</div>'),
+    chapter(split('<div class="ts-text"><p class="ts-num">04 — THE PACKAGE</p><h2>A PE-ready package</h2><p>We prepare calculations and drawings ready for review and stamping by the project’s licensed Professional Engineer, so your engineer of record starts from a complete, checked design.</p><p class="ts-note">Stamping is by the project’s licensed Professional Engineer.</p></div>',
                   ticks(['Load calculations for the site', 'Analysis of the profile and its connections', 'Shop drawings and connection details', 'Code check against local requirements', 'A package ready for PE review and stamping']), align='start')),
 )
 
@@ -444,7 +608,7 @@ P['system-and-installation'] = page('system-and-installation',
     tnav('system-and-installation'),
     chapter(split(media('technical/connection-detail-drawing.jpg', 'Exploded connection drawing of a twisted fin bracket', 'Typical connection detail', 'contain tall'),
                   text('01 — ONE SYSTEM', 'Fins, brackets and fixings designed together',
-                       '<strong>Variable brackets</strong> take up site tolerances and suit different wall fixings. <strong>Fixed brackets</strong> are designed and engineered to suit a specific fixing point.',
+                       'Brackets are 316L stainless steel. <strong>Variable brackets</strong> take up site tolerances and suit different wall fixings. <strong>Fixed brackets</strong> are designed and engineered to suit a specific fixing point.',
                        'Every component is marked and matched, so the crew can work quickly and accurately.'))),
     chapter('<p class="ts-num">02 — COMPONENTS</p><h2>What is in the box</h2>' + cards([
         {'h': 'Structure connectors', 'p': 'Fix the system back to the slab or structure.'},
@@ -453,7 +617,7 @@ P['system-and-installation'] = page('system-and-installation',
         {'h': 'Angled profile brackets', 'p': 'Set fin angles such as 0°, 15°, 30° and 45°.'},
         {'h': 'Alignment guide', 'p': 'Keeps every profile true during installation.'},
         {'h': 'End caps', 'p': 'Close profile and beam ends neatly.'},
-        {'h': 'Stainless steel fixings', 'p': 'Bolts, washers and nuts for each connection.'},
+        {'h': '316L stainless fixings', 'p': 'Bolts, washers and nuts for each connection, in marine-grade 316L.'},
         {'h': 'Isolation sheets', 'p': 'Separate dissimilar metals against galvanic corrosion.'},
     ]), style='background: var(--ta-sand)'),
     chapter('<p class="ts-num">03 — INSTALLATION</p><h2>Five steps on site</h2>' + steps([
@@ -479,7 +643,7 @@ P['finishes'] = page('finishes',
     chapter(split(media('technical/robot-polishing.jpg', 'Robot polishing a twisted aerofoil fin', 'Polished by robot, so every fin matches'),
                   text('01 — FINISH LAST', 'Formed first, finished after',
                        'Every part is twisted, machined and fabricated before it is finished, so the coating is never stretched by forming.',
-                       'Coating is carried out only by QUALICOAT-approved applicators, to AAMA standards.'))),
+                       'Coating is carried out only by QUALICOAT-approved applicators, to AAMA standards. Coating thickness follows the specification of the coating chosen.'))),
     chapter('<div class="ts-split" style="align-items: start"><div class="ts-text"><p class="ts-num">02 — POWDER COAT</p><h2>AAMA 2604 and 2605</h2>'
             '<p><strong>AAMA 2604</strong> high-performance powder for most exterior and interior work. <strong>AAMA 2605</strong> fluoropolymer powder for high-rise, coastal or harsh exposure. Custom color matching is available.</p>'
             + SW([('White', '#f3f2ee'), ('Silver gray', '#a7abaf'), ('Charcoal', '#3d3f41'), ('Black', '#141414'), ('Bronze', '#6b4b33'), ('Terracotta', '#b4562f')]) +
@@ -534,6 +698,23 @@ P['manufacturing-and-shipping'] = page('manufacturing-and-shipping',
             f'<figure>{img("styne/styne-packing-foam.jpg", "Twisted fins wrapped in foam", "Wrapped in foam")}</figure>'
             f'<figure>{img("technical/crates.jpg", "Finished timber crates wrapped in film ready to ship", "Crated and wrapped")}</figure>'
             '</div>', style='background: var(--ta-sand)'),
+    chapter(split('<div class="ts-text"><p class="ts-num">05 — SUSTAINABILITY</p><h2>Aluminum that comes back around</h2>'
+                  '<p>Aluminum can be recycled again and again without losing its properties, so twisted fins can be recycled at the end of the building’s life.</p>'
+                  '<p>Recycled content depends on where the extrusion billet is sourced for each project – it is often high, and we confirm it with the quote.</p></div>',
+                  ticks(['Recyclable aluminum fins', '316L stainless brackets and fixings – long-lived and recyclable', 'Recycled content confirmed per project', 'Fins shade the glass, cutting solar gain and cooling load']), align='start'))
+)
+
+
+P['specification'] = page('specification',
+    hero('technical/crates.jpg', 'Crated twisted fins ready to ship', '', 'Specification',
+         'A two-page spec sheet and a guide specification, section 10 71 13, ready to drop into your project documents.'),
+    tnav('specification'),
+    chapter('<p class="ts-num">01 — DOWNLOADS</p><h2>Take it into your documents</h2>' + DOWNLOADS),
+    chapter(split('<div class="ts-text"><p class="ts-num">02 — GUIDE SPECIFICATION</p><h2>Section 10 71 13 – Exterior sun control devices</h2>'
+                  '<p>Written in the three-part CSI format. Items in [brackets] are choices or values for you to complete; delete options that do not apply. Our team will review your edited section with you.</p>'
+                  '<p><button class="ta-btn" type="button" data-ta-copy="ts-specdoc">Copy the specification</button></p></div>',
+                  '<div class="ts-text"><p>Basis of design is Twisted Aluminum by Alubend USA LLC. The structural calculations are prepared for review and stamping by the project’s licensed Professional Engineer.</p></div>', align='end') +
+            '<div style="margin-top: 28px">' + spec_text.html() + '</div>', style='background: var(--ta-sand)'),
 )
 
 if __name__ == '__main__':

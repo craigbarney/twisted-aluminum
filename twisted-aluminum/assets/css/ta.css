@@ -319,3 +319,13 @@ body.admin-bar .ta-dbar{top:32px}
 .ts-gcta{background:var(--ta-char)!important;display:flex!important;align-items:flex-end}
 .ts-gcta h3{color:#fff!important}.ts-gcta p:not(.ts-num){color:#cfcdc9!important;margin:0 0 20px!important}
 .ts-swatches{gap:12px}.ts-swatches div{width:84px}
+.ts-ptable td{vertical-align:middle}.ts-ptable td span{color:var(--ta-mute);font-size:14px}
+.ts-ptable td:first-child{width:28%}.ts-pthumb{display:block;height:auto;margin:0 0 6px;max-width:100%}
+.ts-ptable strong{font:800 15px/1.2 Archivo,sans-serif;color:var(--ta-ink)}
+a.ts-dl{color:inherit!important;transition:border-color .2s,transform .2s}a.ts-dl:hover{border-color:var(--ta-cu);transform:translateY(-2px)}
+.ts-specdoc{background:#fff;border:1px solid var(--ta-line);border-radius:14px;padding:36px 40px;font-size:15.5px;line-height:1.6;color:var(--ta-body);max-height:900px;overflow:auto}
+.ts-specdoc h3{font:800 20px/1.3 Archivo,sans-serif;color:var(--ta-ink);margin:0 0 10px}
+.ts-specdoc h4{font:800 15px/1.3 Archivo,sans-serif;letter-spacing:.08em;color:var(--ta-cu);margin:28px 0 8px}
+.ts-specdoc h5{font:700 15px/1.3 Inter,sans-serif;color:var(--ta-ink);margin:16px 0 6px}
+.ts-specdoc ol{margin:0;padding-left:28px}.ts-specdoc li{margin:0 0 6px}
+@media (max-width:700px){.ts-specdoc{padding:22px 18px}}

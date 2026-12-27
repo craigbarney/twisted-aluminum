@@ -1,0 +1,95 @@
+SECTION 10 71 13 – EXTERIOR SUN CONTROL DEVICES: TWISTED ALUMINUM FINS
+
+Guide specification. Edit to suit the project. Items in [brackets] are choices or values for the specifier to complete. Delete notes and options that do not apply.
+
+PART 1 – GENERAL
+
+1.1 SUMMARY
+  A. Section includes twisted extruded aluminum fins used as an exterior sun-control and screening system, with brackets, fixings, joints and accessories.
+  B. Related sections: [structural steel or concrete supports], [curtain wall / glazing], [building management system – where motorised fins are specified].
+
+1.2 REFERENCES
+  A. ASTM B221 – Aluminum and aluminum-alloy extruded bars, rods, wire, profiles and tubes.
+  B. ASTM F593 / F594 – Stainless steel bolts, hex cap screws, studs and nuts.
+  C. ASCE 7 – Minimum design loads for buildings and other structures (or the code in force at the project location).
+  D. AAMA 2604 and AAMA 2605 – Organic coatings on aluminum extrusions and panels.
+  E. AAMA 611 – Voluntary specification for anodized architectural aluminum.
+  F. QUALICOAT – Quality label for paint, lacquer and powder coatings on aluminum for architectural applications.
+
+1.3 SUBMITTALS
+  A. Product data for the selected profile, brackets, fixings and finish.
+  B. Shop drawings: fin layout and numbering, twist schedule (angle, twist length, position and direction for each fin type), joint positions, bracket and fixing details, and connections to the structure.
+  C. Structural calculations for site-specific wind loads, stress and deflection of the twisted fins and their connections, prepared for review and stamping by a Professional Engineer licensed in the project jurisdiction.
+  D. Finish samples for each specified color and finish.
+  E. First-article sample: one twisted fin, or a section of one, of each critical twist, for approval before production. [Delete if not required.]
+
+1.4 QUALITY ASSURANCE
+  A. Manufacturer: a single source carrying out twisting, heat treatment, machining and packing within its own group, with a minimum of [10] years’ experience in profile bending and twisting.
+  B. Twist limits: each twist rated by k = twist length ÷ (width × angle ÷ 90°). Typical tightest twist k = 4; k = 3 only after a successful trial.
+  C. Mock-up: [trial assembly in the manufacturer’s factory] [on-site mock-up of one bay]. [Delete if not required.]
+
+1.5 DELIVERY, STORAGE AND HANDLING
+  A. Deliver fins in crates built around the twisted profiles, each fin wrapped and supported, marked and matched to its position on the building.
+  B. Store crates off the ground, under cover and away from damage until installation.
+
+1.6 WARRANTY
+  A. Coating warranty: provided by the QUALICOAT-approved applicator. Period [__ years], to suit the coating, the exposure and the maintenance plan; confirmed with the quotation.
+  B. Extended coating warranties require a maintenance plan of regular cleaning and inspection, recorded through the life of the building.
+
+PART 2 – PRODUCTS
+
+2.1 MANUFACTURER
+  A. Basis of design: Twisted Aluminum, a brand of Alubend USA LLC, 1220 Claussen Drive, Woodstock, IL 60098, USA. Tel. +1 (815) 475-1900. www.twistedaluminum.com.
+  B. Substitutions: [in accordance with Division 01] [not permitted].
+
+2.2 PERFORMANCE REQUIREMENTS
+  A. Design the fins, brackets and connections for the wind loads at the project site, including corner and edge zones, to [ASCE 7] [local code].
+  B. Deflection of fins under design wind load: not to exceed [span / ___] or [__ mm (__ in)], as set by the engineer of record.
+  C. Spans: fins span [floor to floor] [double height, between the floors above and below] as shown on the drawings; each span checked by calculation.
+
+2.3 TWISTED FINS
+  A. Profile: hollow extruded aluminum aerofoil with internal ribs. Standard section [100 × 22.5, 150 × 30, 200 × 35, 225 × 40, 250 × 40, 275 × 45, 300 × 45, 400 × 56 or 500 × 69 mm] [custom extrusion to approved drawings].
+  B. Material: aluminum alloy 6063 to ASTM B221, twisted in the T4 temper and aged to T6 after twisting.
+  C. Twists: angle, twist length, position and direction for each fin type as scheduled on the drawings. Profiles up to 420 mm (16.5 in) wide may be twisted at any point along their length; wider profiles are twisted end to end.
+  D. Lengths: single twisted lengths up to 12 m (39 ft) in mill finish; finished parts up to approximately 7.3 m (24 ft). Longer finished runs jointed.
+  E. Joints: matched, numbered sections with an internal aluminum insert block and flush countersunk Type 316L stainless steel screws, located on straight parts of the fin.
+  F. Fin ends: [closed with end caps] [open].
+
+2.4 BRACKETS AND FIXINGS
+  A. Brackets: Type 316L stainless steel, [variable – to take up site tolerances] [fixed – engineered for the specific fixing point].
+  B. Fin angle at brackets: [0°] [15°] [30°] [45°], as scheduled.
+  C. Fixings: Type 316L stainless steel bolts, washers and nuts to ASTM F593 / F594.
+  D. Isolation: isolation sheets between dissimilar metals to prevent galvanic corrosion.
+
+2.5 FINISHES
+  A. Finish: [powder coat to AAMA 2604] [fluoropolymer powder coat to AAMA 2605] [anodized to AAMA 611 Class I] [anodized to AAMA 611 Class II] [polished]. Color: [________].
+  B. Coating thickness: in accordance with the specification of the selected coating.
+  C. Apply all finishes after twisting, heat treatment and machining are complete, by a QUALICOAT-approved applicator.
+
+2.6 MOTORISED FINS [OPTIONAL – DELETE IF NOT REQUIRED]
+  A. Fins to rotate on their own axis by motorised drive, [following the sun path] [controlled by sun and wind sensors] [integrated with the building management system].
+  B. Drive, controls and wiring designed by the manufacturer for the project and coordinated with [Division 25 / 26].
+
+2.7 FABRICATION
+  A. Machine fixing holes, joint pockets and end details on 5-axis CNC machines after twisting.
+  B. Check each batch fin against fin for twist and alignment before finishing.
+  C. Mark each fin and component to match the shop drawings.
+
+PART 3 – EXECUTION
+
+3.1 EXAMINATION
+  A. Verify that supporting structure, embedments and fixing points are in place, at the correct positions and within tolerance before installation.
+
+3.2 INSTALLATION
+  A. Install in accordance with the manufacturer’s project-specific installation guide and the approved shop drawings.
+  B. Sequence: fix structure connectors; mount support beams with isolation sheets between dissimilar metals; set base brackets at the starting level; connect and align each fin with the alignment guide; fix angled brackets, then end caps.
+  C. Install fins in their numbered positions so that twists and joints run on without a step.
+
+3.3 CLEANING AND PROTECTION
+  A. Clean finished surfaces with mild detergent, water and a soft cloth, then rinse. Do not use abrasive pads or solvents.
+  B. Protect installed fins from damage until handover.
+
+3.4 MAINTENANCE
+  A. Provide the owner with the cleaning and inspection plan required for the coating warranty.
+
+END OF SECTION 10 71 13

@@ -96,6 +96,7 @@ tr[data-line]{cursor:pointer}
 .pop{position:absolute;z-index:5;width:230px;background:#fff;border:1px solid var(--accent);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:10px}
 .pop label{display:block;font-size:11px;margin:6px 0 2px}.pop input{width:100%}
 .pophead{display:flex;justify-content:space-between;align-items:center}
+@media (max-width:820px){.sun-grid{grid-template-columns:1fr!important}}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips .chip{padding:2px 8px;font-size:11px}
 #d-3d{width:100%;height:420px;border-radius:8px;cursor:grab;touch-action:none}
 .seg{display:inline-flex;border:1px solid var(--brand);border-radius:7px;overflow:hidden}
@@ -314,6 +315,34 @@ tr[data-line]{cursor:pointer}
     </div>
     <p class="note">Drag the view angle to see how the screen changes as you walk past it. The table under the drawing lists the selected fin's twists as numbers.</p>
     <div id="d-finedit" class="finedit hide"></div>
+  </div>
+  <div class="card" id="sun-card">
+    <h2>Sun &amp; shade</h2>
+    <p class="note" style="margin-top:0">See how much of the glass behind the fins is in shade, at any time of day and year. Twisted fins change the shade from the bottom of each fin to the top.</p>
+    <div class="toolbar">
+      <label class="inl">Location <select id="sun-city"></select></label>
+      <label class="inl">Latitude <input id="sun-lat" type="number" step="0.1" min="-66" max="66" style="width:70px">°</label>
+      <label class="inl">Façade faces <select id="sun-face"><option value="0">North</option><option value="45">North-east</option><option value="90">East</option><option value="135">South-east</option><option value="180" selected>South</option><option value="225">South-west</option><option value="270">West</option><option value="315">North-west</option></select></label>
+    </div>
+    <div class="toolbar">
+      <span class="tlabel">Date</span>
+      <button class="chip" data-sd="172">21 Jun</button><button class="chip" data-sd="80">21 Mar / 23 Sep</button><button class="chip" data-sd="355">21 Dec</button>
+      <input id="sun-doy" type="range" min="1" max="365" value="172" style="flex:1;min-width:120px"><b id="sun-date" style="min-width:56px"></b>
+    </div>
+    <div class="toolbar">
+      <span class="tlabel">Time</span>
+      <input id="sun-t" type="range" min="4" max="20" step="0.25" value="15" style="flex:1;min-width:160px"><b id="sun-time" style="min-width:44px"></b>
+      <button class="btn alt" id="sun-play">▶ Play the day</button>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start" class="sun-grid">
+      <canvas id="sun-wall" style="width:100%;height:330px;border-radius:8px;background:#eef2f5"></canvas>
+      <div>
+        <div id="sun-stats"></div>
+        <canvas id="sun-day" style="width:100%;height:150px;margin-top:8px"></canvas>
+        <canvas id="sun-bands" style="width:100%;height:120px;margin-top:8px"></canvas>
+      </div>
+    </div>
+    <p class="note">Times are solar time – 12:00 is when the sun is highest. Shade is for direct sun on the glass behind the fins, from the fin layout above; it is a design guide, not an energy calculation.</p>
   </div>
   <div class="card">
     <h2>Fin types &amp; checks</h2>
@@ -982,8 +1011,82 @@ function designerRender(){
   if(dHit&&ED.tool==='cal'&&ED.cal){ const g=$('d-wall').getContext('2d'); g.strokeStyle='#e8452c'; g.lineWidth=2; g.setLineDash([6,4]); ED.cal.forEach(c=>{ const y=dHit.Y(c.yw); g.beginPath(); g.moveTo(0,y); g.lineTo(dHit.cw,y); g.stroke(); }); g.setLineDash([]); }
   if(VIEW.mode!=='flat') draw3D($('d-3d'),dProfile,r.fins,{fixType:DS.fix.type,standoff:DS.fix.standoff,decks:DS.fix.type==='carpark'?deckLevels(DS.fix,r.H):null,backdrop:DS.backdrop,az:VIEW.az,tilt:VIEW.tilt,finish:DS.finish,rails:DS.fix.type==='rail'});
   edHint(); renderPop(); if(DS.fix.type==='wall'||DS.fix.type==='carpark') syncFix();
-  renderFinEdit();
+  renderFinEdit(); sunRender();
 }
+// ---------- Sun & shade ----------
+const SUN={lat:41.9,face:180,doy:172,t:15,play:null};
+const SUN_CITIES=[['Chicago, USA',41.9],['Las Vegas, USA',36.2],['Dallas, USA',32.8],['New York, USA',40.7],['Los Angeles, USA',34.1],['Miami, USA',25.8],['Seattle, USA',47.6],['London, UK',51.5],['Dublin, Ireland',53.3],['Munich, Germany',48.1],['Dubai, UAE',25.2],['Ho Chi Minh City, Vietnam',10.8],['Singapore',1.3],['Sydney, Australia',-33.9]];
+function sunPos(lat,doy,t){ const r=Math.PI/180, d=23.44*Math.sin(r*360/365*(284+doy)), H=15*(t-12), f=lat*r, dd=d*r, h=H*r;
+  const sa=Math.sin(f)*Math.sin(dd)+Math.cos(f)*Math.cos(dd)*Math.cos(h), alt=Math.asin(Math.max(-1,Math.min(1,sa)));
+  let az=Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(f)-Math.tan(dd)*Math.cos(f))/r+180; return {alt:alt/r,az:(az+360)%360}; }
+function sunDayLen(lat,doy){ const r=Math.PI/180, d=23.44*Math.sin(r*360/365*(284+doy)), x=-Math.tan(lat*r)*Math.tan(d*r); if(x<=-1) return [0,24]; if(x>=1) return [12,12]; const w=Math.acos(x)/r/15; return [12-w,12+w]; }
+function sunDir(s,face){ const r=Math.PI/180, a=s.alt*r, g=(s.az-face)*r; return {dx:-Math.cos(a)*Math.sin(g),dy:Math.sin(a),dz:Math.cos(a)*Math.cos(g)}; }
+// rows of shadow intervals on the glass; returns {frac, rows:[{y,iv:[[x0,x1]...]}], bands:[f0,f1,f2]}
+function sunShade(p,fins,sd,opt){ opt=opt||{}; const W=p.W, D=Math.max(p.D||W*0.12,10), h=W/2, zw=-(W/2+(DS.fix.standoff||150)), H=Math.max(...fins.map(f=>f.len));
+  const sp=DS.spacing, gx0=fins[0].x-sp/2, gx1=fins[fins.length-1].x+sp/2, NR=opt.rows||90, dyR=H/NR, out={rows:[],frac:0,bands:[0,0,0],lit:sd.dz>0.002&&sd.dy>0};
+  if(!out.lit){ out.frac=1; out.bands=[1,1,1]; return out; }
+  const k=sd.dx/sd.dz, rise=-zw*sd.dy/sd.dz; let tot=0; const bt=[0,0,0], bn=[0,0,0];
+  for(let r=0;r<NR;r++){ const y=(r+0.5)*dyR, yf=y+rise, iv=[];
+    for(const f of fins){ if(yf>f.len||yf<0) continue; const a=((opt.straight?0:angAt(f.twists,yf))+(f.base||0))*Math.PI/180, c=Math.cos(a), s=Math.sin(a);
+      const xc=f.x+zw*k, hw=h*Math.abs(c-k*s)+D/2*Math.abs(s+k*c); iv.push([Math.max(gx0,xc-hw),Math.min(gx1,xc+hw)]); }
+    iv.sort((a,b)=>a[0]-b[0]); const m=[]; for(const q of iv){ if(q[1]<=q[0]) continue; if(m.length&&q[0]<=m[m.length-1][1]) m[m.length-1][1]=Math.max(m[m.length-1][1],q[1]); else m.push([...q]); }
+    const cov=m.reduce((s,q)=>s+q[1]-q[0],0)/(gx1-gx0); tot+=cov; const b=Math.min(2,Math.floor(3*r/NR)); bt[b]+=cov; bn[b]++; out.rows.push({y0:r*dyR,y1:(r+1)*dyR,iv:m}); }
+  out.frac=tot/NR; out.bands=bt.map((v,i)=>v/(bn[i]||1)); out.gx0=gx0; out.gx1=gx1; out.H=H; return out; }
+function sunFmtT(t){ const hh=Math.floor(t), mm=Math.round((t-hh)*60); return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`; }
+function sunFmtD(doy){ const d=new Date(Date.UTC(2027,0,doy)); return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}); }
+function sunCanvas(cv){ const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; cv.width=w*dpr; cv.height=h*dpr; const g=cv.getContext('2d'); g.scale(dpr,dpr); return [g,w,h]; }
+function sunRender(){ const card=$('sun-card'); if(!card||!dLast||!dLast.fins||!dLast.fins.length||!dProfile) return;
+  const fins=dLast.fins, p=dProfile, s=sunPos(SUN.lat,SUN.doy,SUN.t), sd=sunDir(s,SUN.face), sh=sunShade(p,fins,sd);
+  $('sun-date').textContent=sunFmtD(SUN.doy); $('sun-time').textContent=sunFmtT(SUN.t);
+  // wall elevation
+  { const [g,w,hc]=sunCanvas($('sun-wall')); const H=Math.max(...fins.map(f=>f.len)), gx0=fins[0].x-DS.spacing/2, gx1=fins[fins.length-1].x+DS.spacing/2, m=14;
+    const sc=Math.min((w-2*m)/(gx1-gx0),(hc-2*m-18)/H), ox=(w-(gx1-gx0)*sc)/2, oy=hc-m-((hc-2*m-18)-H*sc)/2, X=x=>ox+(x-gx0)*sc, Y=y=>oy-y*sc;
+    g.fillStyle=sh.lit?'#f7dc8c':'#9aa9b6'; g.fillRect(X(gx0),Y(H),(gx1-gx0)*sc,H*sc);
+    if(sh.lit){ g.fillStyle='#7f90a0'; sh.rows.forEach(r=>r.iv.forEach(q=>g.fillRect(X(q[0]),Y(r.y1)-0.5,(q[1]-q[0])*sc,(r.y1-r.y0)*sc+1))); }
+    // fins seen straight on
+    const W=p.W, D=Math.max(p.D||W*0.12,10), NR=120;
+    fins.forEach(f=>{ for(let r=0;r<NR;r++){ const y0=f.len*r/NR, y1=f.len*(r+1)/NR, a=(angAt(f.twists,(y0+y1)/2)+(f.base||0))*Math.PI/180, c=Math.cos(a), s2=Math.sin(a), hw=W/2*Math.abs(c)+D/2*Math.abs(s2);
+      const nz=c, nx=-s2; let lum=sh.lit?Math.abs(nx*sd.dx+nz*sd.dz):0.3; const col=Math.round(120+120*Math.min(1,lum)); g.fillStyle=`rgb(${col},${col+4},${col+8})`; g.fillRect(X(f.x-hw),Y(y1)-0.5,2*hw*sc,(y1-y0)*sc+1); } });
+    g.fillStyle='#333'; g.font='12px sans-serif'; g.textAlign='left';
+    g.fillText(sh.lit?`Glass in shade: ${Math.round(sh.frac*100)}%  ·  sun ${Math.round(s.alt)}° high`:(s.alt<=0?'Sun below the horizon':'Sun is behind this façade – no direct sun on the glass'),10,16);
+  }
+  // day curve
+  { const [g,w,hc]=sunCanvas($('sun-day')); const [rise,set]=sunDayLen(SUN.lat,SUN.doy), l=30,rgt=8,t0=4,t1=20, X=t=>l+(t-t0)/(t1-t0)*(w-l-rgt), Yv=v=>hc-18-v*(hc-32);
+    g.strokeStyle='#ddd'; g.fillStyle='#666'; g.font='10px sans-serif'; g.textAlign='center';
+    for(let t=4;t<=20;t+=4){ g.beginPath(); g.moveTo(X(t),8); g.lineTo(X(t),hc-18); g.stroke(); g.fillText(String(t).padStart(2,'0')+':00',X(t),hc-5); }
+    g.textAlign='right'; [0,0.5,1].forEach(v=>{ g.fillText(Math.round(v*100)+'%',l-4,Yv(v)+3); });
+    const pts=[]; let as=0, an=0; for(let t=Math.max(t0,rise);t<=Math.min(t1,set);t+=0.25){ const s2=sunPos(SUN.lat,SUN.doy,t), d2=sunDir(s2,SUN.face); if(!(d2.dz>0.002&&d2.dy>0)){ pts.push([t,null]); continue; }
+      const v=sunShade(p,fins,d2,{rows:40}).frac; pts.push([t,v]); as+=v; an++; }
+    SUN.avg=an?as/an:0;
+    const line=(P,c,wd)=>{ g.strokeStyle=c; g.lineWidth=wd; g.beginPath(); let on=false; P.forEach(([t,v])=>{ if(v===null){on=false;return;} on?g.lineTo(X(t),Yv(v)):g.moveTo(X(t),Yv(v)); on=true; }); g.stroke(); };
+    line(pts,'#c25a2c',2.5); g.lineWidth=1;
+    g.strokeStyle='#1d1d1c'; g.setLineDash([3,3]); g.beginPath(); g.moveTo(X(SUN.t),8); g.lineTo(X(SUN.t),hc-18); g.stroke(); g.setLineDash([]);
+    g.textAlign='left'; g.fillStyle='#c25a2c'; g.font='bold 10px sans-serif'; g.fillText('Glass in shade through the day',l+4,12); }
+  // stats
+  const pc=v=>Math.round(v*100)+'%';
+  $('sun-stats').innerHTML=sh.lit?`<div style="display:flex;gap:16px;flex-wrap:wrap"><div><div style="font-size:32px;font-weight:800;line-height:1">${pc(sh.frac)}</div><div class="note" style="margin:2px 0 0">of the glass in shade now</div></div>
+    <div><div style="font-size:32px;font-weight:800;line-height:1;color:#8a8f94">${pc(SUN.avg||0)}</div><div class="note" style="margin:2px 0 0">average while the sun is on this façade today</div></div></div>
+    <p class="note" style="margin:8px 0 0">Sun ${Math.round(s.alt)}° above the horizon, bearing ${Math.round(s.az)}°.</p>`
+    :`<div style="font-size:18px;font-weight:700">${s.alt<=0?'Night – the sun is down':'No direct sun on this façade'}</div><p class="note" style="margin:6px 0 0">${s.alt<=0?'Move the time slider into daylight.':'The sun is behind the building at this time.'}</p>`;
+  // bands
+  { const [g,w,hc]=sunCanvas($('sun-bands')); const lab=['Top third','Middle third','Bottom third'], v=[sh.bands[2],sh.bands[1],sh.bands[0]], l=88, bw=w-l-40;
+    g.font='11px sans-serif'; g.fillStyle='#333'; g.textAlign='left'; g.fillText('Shade by height, now',0,11);
+    v.forEach((x,i)=>{ const y=22+i*32; g.fillStyle='#555'; g.fillText(lab[i],0,y+13); g.fillStyle='#eceae6'; g.fillRect(l,y,bw,18); g.fillStyle=sh.lit?'#7f90a0':'#b9c2ca'; g.fillRect(l,y,bw*x,18); g.fillStyle='#333'; g.fillText(sh.lit?Math.round(x*100)+'%':'–',l+bw+6,y+13); }); }
+}
+function setupSun(){ if(!$('sun-card')) return; const sel=$('sun-city');
+  sel.innerHTML=SUN_CITIES.map(([n,l],i)=>`<option value="${i}">${n}</option>`).join('')+'<option value="x">Other – enter latitude</option>';
+  const sync=()=>{ $('sun-lat').value=SUN.lat; $('sun-face').value=String(SUN.face); $('sun-doy').value=SUN.doy; $('sun-t').value=SUN.t; sunRender(); };
+  sel.addEventListener('change',()=>{ if(sel.value!=='x'){ SUN.lat=SUN_CITIES[+sel.value][1]; } sync(); });
+  $('sun-lat').addEventListener('input',e=>{ const v=parseFloat(e.target.value); if(isFinite(v)){ SUN.lat=Math.max(-66,Math.min(66,v)); sel.value='x'; sunRender(); } });
+  $('sun-face').addEventListener('change',e=>{ SUN.face=+e.target.value; sunRender(); });
+  $('sun-doy').addEventListener('input',e=>{ SUN.doy=+e.target.value; sunRender(); });
+  $('sun-t').addEventListener('input',e=>{ SUN.t=+e.target.value; sunRender(); });
+  document.querySelectorAll('[data-sd]').forEach(b=>b.addEventListener('click',()=>{ SUN.doy=+b.dataset.sd; sync(); }));
+  $('sun-play').addEventListener('click',()=>{ if(SUN.play){ clearInterval(SUN.play); SUN.play=null; $('sun-play').textContent='▶ Play the day'; return; }
+    const [rise,set]=sunDayLen(SUN.lat,SUN.doy); SUN.t=Math.max(4,Math.floor(rise*4)/4); $('sun-play').textContent='■ Stop';
+    SUN.play=setInterval(()=>{ SUN.t+=0.25; if(SUN.t>Math.min(20,set)){ clearInterval(SUN.play); SUN.play=null; $('sun-play').textContent='▶ Play the day'; } $('sun-t').value=SUN.t; sunRender(); },120); });
+  window.addEventListener('resize',()=>sunRender());
+  sync(); }
 function renderFinEdit(){
   const box=$('d-finedit'); const f=dLast&&dLast.fins[DS.sel];
   if(!f){box.classList.add('hide');box.dataset.key='';return;} box.classList.remove('hide');
@@ -1294,7 +1397,7 @@ function setupDesigner(){
     else if(t.id==='d-copy'){ copyText(designJSON(),t,'Copy design code'); }
     else if(t.id==='d-png'){ $(VIEW.mode==='3d'?'d-3d':'d-wall').toBlob(b=>{ if(b) saveFile((DS.project||'twist-wall').replace(/[^\w-]+/g,'_')+'.png',b); },'image/png'); }
   });
-  setupWallEditing(); setup3D();
+  setupWallEditing(); setup3D(); setupSun();
   unitLabels(); designerSync();
 }
 function applyPreset(k,quiet){ const P=structuredClone(PRESETS[k]); const H=DS.height, W=dProfile.W, up=v=>Math.ceil(v/100)*100;
