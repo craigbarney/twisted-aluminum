@@ -41,7 +41,9 @@ P['technical'] = ('Technical guide to twisted aluminum fins', page(
     '<h2>Key figures</h2>',
     table([['Item', 'Typical value'],
            ['Alloy', '6063 aluminum, twisted in T4 and aged to T6'],
-           ['Profile widths', '150–500 mm (6–20 in) in our standard twisting range'],
+           ['Profile widths', 'Standard profiles up to 500 mm (20 in) wide'],
+           ['Twist anywhere along the fin', 'Profiles up to 420 mm (16.5 in) wide – the width of our twisting clamp'],
+           ['Twist end to end', 'Up to 762 mm (30 in) with standard tooling; up to 1 m (39 in) with dedicated tooling'],
            ['Tightest twist', '90° over 4 × the profile width; down to 3 × after a trial'],
            ['Twists per fin', 'Several, with changes of direction along one length'],
            ['Length', 'Up to 12 m (39 ft) in one piece, mill finish'],
@@ -58,7 +60,7 @@ P['twisting-guide'] = ('Twisting guide: angle, pitch, direction and the width ru
     fig('twisted-fins-light.jpg', 'Light reflecting along several twisted aluminum fins', 'As the light moves, each twisted fin reads differently.'),
     '<h2>The four settings</h2>',
     table([['Setting', 'What it means'],
-           ['<strong>Width</strong>', 'The face width of the profile – 150 to 500 mm (6 to 20 in) in our standard range.'],
+           ['<strong>Width</strong>', 'The face width of the profile. Up to 420 mm (16.5 in) the twist can sit anywhere along the fin; wider profiles twist end to end.'],
            ['<strong>Angle</strong>', 'How far the profile turns: 45°, 90°, 180° or more.'],
            ['<strong>Pitch</strong>', 'The length over which the turn happens.'],
            ['<strong>Direction</strong>', 'Left- or right-hand, centered on the bar, or reversing along it.']]),
@@ -71,6 +73,8 @@ P['twisting-guide'] = ('Twisting guide: angle, pitch, direction and the width ru
            ['3 – 4', 'Very hard', 'Possible on some profiles after a paid trial'],
            ['below 3', 'Beyond limit', 'Not offered']]),
     '<p>The <strong>typical tightest twist is k = 4</strong>: a 200 mm (8 in) blade turned 90° over 800 mm (32 in). On some profiles we can go to k = 3 – 600 mm (24 in) – after a trial; that is the absolute limit.</p>'
+    '<h2>How wide can a twisted fin be?</h2>'
+    + table([['Profile width', 'What is possible'], ['Up to 420 mm (16.5 in)', 'The twist can sit anywhere along the fin, with straight sections either side – the profile passes through our 420 mm twisting clamp.'], ['420 – 762 mm (16.5 – 30 in)', 'End-to-end twists, with our standard tooling.'], ['762 mm – 1 m (30 – 39 in)', 'End-to-end twists with dedicated tooling – call us to discuss the tooling cost.']]) +
     '<h2>Several twists on one fin</h2><p>A single fin can twist more than once and change direction along its length. Leave at least 3 × the profile width of straight between twists. Each extra twist is a separate operation, so it adds cost.</p>'
     '<h2>Design for value</h2><ul><li>Every different twist needs its own machine set-up. Repeating the same few twists keeps cost down.</li><li>Round angles to 15° steps and twist lengths to 100 mm (4 in).</li><li>In a random pattern, keep to 3–5 different twist lengths; fin heights can still vary freely.</li></ul>'
     '<p>The <a href="/designer/">Wall Designer</a> checks every fin against these limits as you draw, and marks anything too tight in amber or red.</p>'))
@@ -84,7 +88,7 @@ P['profiles'] = ('Profiles and custom extrusions for twisting', page(
            ['<strong>Rectangular hollow</strong>', 'Stiffer fins for longer spans and exterior screens.'],
            ['<strong>Multi-cell aerofoil</strong>', 'Large façade fins – stiff enough to span between floors, with crisp leading and trailing edges.']]),
     fig('aerofoil-section-drawing.jpg', 'Cross-section drawing of a multi-cell aerofoil profile', 'Cross-section of a standard multi-cell aerofoil.'),
-    '<p>Our standard twisting range covers profile widths of 150–500 mm (6–20 in). Every profile in the range has internal features for joining and fixing, so brackets and joints are already worked out.</p>',
+    '<p>Our standard profiles go up to 500 mm (20 in) wide. Up to 420 mm (16.5 in) the twist can sit anywhere along the fin; wider profiles twist end to end – up to 1 m (39 in) with dedicated tooling. Every profile in the range has internal features for joining and fixing, so brackets and joints are already worked out.</p>',
     fig('500mm-mock-up.jpg', 'Full-height mock-up of 500 mm wide twisted profiles in the factory', 'A full-height mock-up of 500 mm (20 in) wide twisted profiles.'),
     '<h2>Custom extrusions</h2><p>When a standard section is not right, we design a bespoke extrusion with your team – shaped for the twist you want, for strength under load, for how it fixes back to the structure and for the finish you specify.</p>'
     '<ol><li><strong>Concept</strong> – your design intent, sightlines and key dimensions.</li><li><strong>Section design</strong> – wall thickness, cells and fixing features modeled for twisting and for load.</li>'
@@ -132,7 +136,7 @@ P['system-and-installation'] = ('Twisted fin system: brackets, fixings and insta
     '<p>Alubend supplies; your contractor installs. Every system ships with a step-by-step installation guide written for that project, and every component is marked and matched so the crew can work quickly and accurately.</p>'))
 
 P['finishes'] = ('Finishes for twisted aluminum: powder coating and anodizing', page(
-    lead('Every part is twisted, machined and fabricated before it is finished, so the coating is never stressed by forming. Finishes are applied to AAMA standards.'),
+    lead('Every part is twisted, machined and fabricated before it is finished, so the coating is never stressed by forming. Coating is carried out only by QUALICOAT-approved applicators, to AAMA standards.'),
     fig('robot-polishing.jpg', 'Robot polishing a twisted aerofoil fin', 'Polished finishes are done by robot, so every fin matches.'),
     '<h2>Powder coating</h2><p><strong>AAMA 2604</strong> high-performance powder for most exterior and interior work. <strong>AAMA 2605</strong> fluoropolymer powder for high-rise, coastal or harsh exposure. Standard colors include white, silver gray, charcoal, black, bronze and terracotta; custom color matching is available.</p>'
     '<h2>Anodizing</h2><p><strong>AAMA 611 Class I</strong> for exteriors and <strong>Class II</strong> for interiors, keeping the metallic character of the aluminum. Clear, champagne, bronze and black.</p>'
@@ -143,7 +147,7 @@ P['finishes'] = ('Finishes for twisted aluminum: powder coating and anodizing', 
            ['Anodize Class I', 'AAMA 611', 'Exteriors and high-wear areas', 'Both'],
            ['Anodize Class II', 'AAMA 611', 'Interiors', 'Interior'],
            ['Polished', '–', 'Feature and interior work', 'Both']]),
-    '<p>Warranty terms depend on the finish and exposure, and are confirmed with your quote.</p>'
+    '<h2>Coating warranties</h2><p>We subcontract coating only to QUALICOAT-approved applicators, who guarantee the finish they apply – so the coating warranty is backed by the coater’s own certified process. The period depends on the coating, the exposure and how the façade is looked after, and is confirmed with your quote.</p><p>Longer coating warranties require a maintenance plan to be in place – typically regular cleaning and inspection of the coated surfaces, recorded through the life of the building. We will set out what is needed for the warranty you are after.</p>'
     '<h2>Specialty finishes</h2><ul><li><strong>Wood grain</strong> – the look of timber with the durability of aluminum.</li><li><strong>Metallic powders</strong> – metallic and anodized-look effects in a powder finish.</li><li><strong>Textured</strong> – a tactile surface that softens reflections.</li></ul>'
     '<h2>Care and maintenance</h2><p>Clean periodically with mild detergent, water and a soft cloth, then rinse. Avoid abrasive pads and solvents.</p>'
     '<p><em>Colors are indicative only; physical samples on request. Finished parts are limited to about 7.3 m (24 ft) by the finishing line.</em></p>'))

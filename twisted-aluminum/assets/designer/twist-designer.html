@@ -359,7 +359,7 @@ tr[data-line]{cursor:pointer}
 <table><tr><th>k</th><th>Rating</th><th>Meaning</th></tr><tr><td>10 or more</td><td>Easy</td><td>e.g. 200 mm (8 in) wide, 90° over 2,000 mm (79 in)</td></tr><tr><td>4.5 – 10</td><td>Standard</td><td>routine production</td></tr><tr><td>3.75 – 4.5</td><td>Hard</td><td>within 50 % of the limit</td></tr><tr><td>3 – 3.75</td><td>Very hard</td><td>within 25 % of the limit – a paid trial is advised</td></tr><tr><td>below 3</td><td>Beyond limit</td><td>not offered as standard (e.g. 200 mm wide, 180° over 600 mm)</td></tr></table>
 <p><b>The limit is k = 3: a 200 mm (8 in) blade twisted 90° over 600 mm (24 in).</b> The typical tightest twist is 4 × width per 90°; 3 × width is the absolute limit, only after a trial.</p>
 <h4>Width limits</h4>
-<ul><li><b>Up to 420 mm (16.5 in) wide:</b> the twist can be anywhere along the fin, with straight sections either side. The profile passes through the twisting clamp, which is 420 mm (16.5 in) wide.</li><li><b>420 – 762 mm (16.5 – 30 in) wide:</b> twist <b>end to end only</b> – no straight sections are possible.</li><li><b>Above 762 mm (30 in):</b> not possible.</li></ul>
+<ul><li><b>Up to 420 mm (16.5 in) wide:</b> the twist can be anywhere along the fin, with straight sections either side. The profile passes through the twisting clamp, which is 420 mm (16.5 in) wide.</li><li><b>420 – 762 mm (16.5 – 30 in) wide:</b> twist <b>end to end only</b> – no straight sections are possible.</li><li><b>Above 762 mm (30 in):</b> up to 1 m (39 in) with dedicated tooling – call us to discuss the tooling cost.</li></ul>
 <h4>Bottom and top ends</h4>
 <p>A fin can start at any angle at the bottom – <b>0° flat</b> (wide face showing), <b>90° edge-on</b> (narrow end showing) or anything in between such as 30° or 45°. That is simply how it is turned when it is fixed; every twist then turns it from there. Starting at 45° with a −90° twist finishes at −45° – the classic car-park louvre. A 90° twist turns a flat fin edge-on; 180° brings it back to flat (reversed). The angle is the same part either way – only the fixing changes – so fins with the same twist but different bottom angles are still one fin type for production. The fin-type table shows each fin's <b>bottom → top end</b>, and the designer warns when the top ends finish in different directions, because the top fixings or rail must suit each one.</p>
 <h4>Several twists on one fin</h4>
@@ -575,8 +575,8 @@ function checkFin(W,L,tw,who){
   return out;
 }
 function profileChecks(W){ const o=[];
-  if(W>S.maxW) o.push(['err',`Profile width ${Lf(W)} is above the ${Lf(S.maxW)} maximum.`]);
-  else if(W>S.midMaxW) o.push(['info',`Profile is wider than the ${Lf(S.midMaxW)} clamp – only end-to-end twists are possible (up to ${Lf(S.maxW)} wide).`]);
+  if(W>1000) o.push(['err',`Profile width ${Lf(W)} is above the ${Lf(1000)} maximum.`]); else if(W>S.maxW) o.push(['warn',`Profile width ${Lf(W)} is above ${Lf(S.maxW)} – possible up to ${Lf(1000)} with dedicated tooling. Call us to discuss the tooling cost.`]);
+  else if(W>S.midMaxW) o.push(['info',`Profile is wider than the ${Lf(S.midMaxW)} clamp – only end-to-end twists are possible (up to ${Lf(S.maxW)} with standard tooling, ${Lf(1000)} with dedicated tooling).`]);
   return o; }
 const msgHTML=ms=>ms.map(([t,m])=>`<div class="m-${t}">${m}</div>`).join('');
 function drawSection(svg,p){
