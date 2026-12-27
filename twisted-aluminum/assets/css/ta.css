@@ -256,3 +256,6 @@ body.admin-bar .ta-dbar{top:32px}
 }
 .ts-media.contain{background:#fff;border:1px solid var(--ta-line)}.ts-media.contain img{object-fit:contain;padding:18px;box-sizing:border-box}
 @media (min-width:1100px){.ts-steps.six{grid-template-columns:repeat(6,1fr)}}
+.ts-facts{margin:0}.ts-facts dl,.ts dd{margin:0}
+.ts-hero:after{background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,.82) 100%)}
+.ts-hero h1,.ts-hero .ts-sub,.ts-kicker{text-shadow:0 1px 18px rgba(0,0,0,.35)}
