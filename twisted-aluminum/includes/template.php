@@ -92,6 +92,7 @@ function ta_nav_items() {
 		'what-twisting-can-do'             => 'Twisting',
 		'designer'                         => 'Wall Designer',
 		'projects'                         => 'Projects',
+		'technical'                        => 'Technical',
 		'architects-engineers-contractors' => 'Resources',
 		'news'                             => 'News',
 	);
@@ -103,6 +104,11 @@ function ta_header_html() {
 		$current = 'news';
 	} elseif ( is_singular( 'ta_project' ) ) {
 		$current = 'projects';
+	} elseif ( is_singular( 'page' ) && wp_get_post_parent_id( get_queried_object_id() ) ) {
+		$parent = get_post_field( 'post_name', wp_get_post_parent_id( get_queried_object_id() ) );
+		if ( 'technical' === $parent ) {
+			$current = 'technical';
+		}
 	}
 	ob_start();
 	?>
@@ -139,6 +145,7 @@ function ta_footer_html() {
 		<div class="ta-footer-links"><strong>Twisted Aluminum</strong>
 			<a href="<?php echo esc_url( ta_url( 'what-twisting-can-do' ) ); ?>">What twisting can do</a>
 			<a href="<?php echo esc_url( ta_url( 'designer' ) ); ?>">Wall Designer</a>
+			<a href="<?php echo esc_url( ta_url( 'technical' ) ); ?>">Technical guide</a>
 			<a href="<?php echo esc_url( ta_url( 'architects-engineers-contractors' ) ); ?>#downloads">Downloads &amp; BIM</a>
 			<a href="<?php echo esc_url( ta_url( 'news' ) ); ?>">News</a>
 			<a href="<?php echo esc_url( ta_url( 'request-a-quote' ) ); ?>">Request a quote</a></div>
