@@ -164,6 +164,12 @@ P['manufacturing-and-shipping'] = ('Manufacturing and shipping twisted aluminum 
     '<p>Twisted fins do not stack like straight lengths, so every shipment gets crates built around its fins. Each fin is wrapped in foam and supported in a timber frame, then the crate is closed and wrapped. We ship worldwide.</p>',
     fig('crates.jpg', 'Finished timber crates wrapped in film ready to ship', 'Crated and wrapped, ready to ship.')))
 
+CRUMB = ('<p style="margin: 0 0 8px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: #c25a2c; font-weight: 700">'
+         '<a href="/technical/" style="color: inherit; text-decoration: none">Technical guide</a></p>')
+for _k, (_t, _h) in list(P.items()):
+    _h1 = ('' if _k == 'technical' else CRUMB) + f'<h1 style="font-family: Archivo, sans-serif; font-size: 44px; line-height: 1.1; margin: 0 0 18px">{_t}</h1>'
+    P[_k] = (_t, _h.replace(W_OPEN, W_OPEN + _h1, 1))
+
 if __name__ == '__main__':
     order = list(P)
     json.dump({'order': order, 'pages': {k: {'title': t, 'html': h} for k, (t, h) in P.items()}},
