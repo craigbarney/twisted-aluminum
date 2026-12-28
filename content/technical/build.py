@@ -421,6 +421,29 @@ DOWNLOADS = ('<div class="ts-cards">'
     '<a class="ts-card ts-dl" href="[[file:spec/twisted-aluminum-spec-10-71-13.txt]]" download><p class="ts-big">TXT</p><h3>Plain text</h3><p>The same guide specification as plain text, for any spec-writing software.</p></a>'
     '</div>')
 
+
+
+SECT = json.load(open(os.path.join(HERE, 'sections.json')))
+
+
+def span_tool():
+    data = []
+    for n, kgm, m2, cells in PDATA:
+        a_exp = kgm / 2.70 * 1000
+        r = a_exp / SECT[n]['A']          # trim the drawing line width out of the computed section
+        data.append({'n': n.replace('x', ' × '), 'w': PROF[n]['w'], 'I': round(SECT[n]['Ix'] * r), 'S': round(SECT[n]['Sx'] * r)})
+    js = json.dumps(data).replace('"', '&quot;')
+    return ('<div class="ts-span" data-ta-span="' + js + '">'
+            '<div class="ts-span-in">'
+            '<label>Design wind pressure on the fins <span><input type="number" data-k="p" value="1.0" step="0.1" min="0.1"> <select data-k="u"><option value="kpa">kPa</option><option value="psf">psf</option></select></span></label>'
+            '<label>Deflection limit <span><select data-k="d"><option value="175">span ÷ 175</option><option value="240">span ÷ 240</option><option value="360">span ÷ 360</option></select></span></label>'
+            '<label>Floor to floor height <span><input type="number" data-k="f" value="3.6" step="0.1" min="2"> <b data-k="fu">m</b></span></label>'
+            '</div><div class="ts-span-out"></div>'
+            '<p class="ts-note">Indicative only. Each fin is treated as a single span between two supports, with the wind on its full face and bending about its weaker axis – the worst case for a twisted fin. '
+            'Aluminum 6063-T6, allowable bending stress 104 MPa (15.2 ksi), E = 69,600 MPa (10,100 ksi). Section properties are taken from our profile drawings. '
+            'Every project is engineered for its own site, wind zones and fixings.</p></div>')
+
+
 # ---------- pages ----------
 P = {}
 
@@ -509,7 +532,7 @@ P['design-options'] = page('design-options',
             '<div class="ts-text"><p style="max-width: 46em">Moving the twist up or down from fin to fin is what makes a façade read as a wave, a gradient or a scatter. Fin heights can vary too.</p></div>' + diagram(svg_patterns())),
     chapter(split('<div class="ts-text"><p class="ts-num">02 — SPAN</p><h2>Floor to floor, or double height</h2>'
                   '<p>Fins usually span floor to floor, fixed at each slab. Where a floor has large windows, fins can run double height past it, fixed at the floors above and below.</p>'
-                  '</div>', '<div class="ts-text"><p>Every span is checked for the site wind load as part of our <a href="/technical/engineering/">engineering</a>.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_spans()) + '</div>', style='background: var(--ta-sand)'),
+                  '</div>', '<div class="ts-text"><p>Every span is checked for the site wind load as part of our <a href="/technical/engineering/">engineering</a>. Try the <a href="/technical/engineering/#span-checker">span checker</a> for an indicative figure.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_spans()) + '</div>', style='background: var(--ta-sand)'),
     chapter('<p class="ts-num">03 — ANGLE AND SPACING</p><h2>How the wall shades and how it frames the view</h2>' + cards([
         {'big': '0° – 45°', 'h': 'Fin angle', 'p': 'Angled brackets set the base angle of each fin – typically 0°, 15°, 30° or 45° – and the twist turns it from there.'},
         {'big': 'Spacing', 'h': 'Fin centers', 'p': 'Closer fins give more shade and privacy; wider spacing opens the view. The twist changes the balance from the bottom of each fin to the top.'},
@@ -535,7 +558,7 @@ P['profiles'] = page('profiles',
                   '</div>', '<div class="ts-text"><p>Fixing channels run along each section, so brackets and joints are already worked out. All nine twist; up to 400 mm (16 in) the twist can sit anywhere along the fin, and the 500 mm (20 in) section twists end to end.</p></div>', align='end') +
             '<div style="margin: 32px auto 0; max-width: 760px">' + diagram(prof_lineup(), 'All nine sections drawn to the same scale. The dashed line is the width of our twisting clamp.') + '</div>'),
     chapter('<p class="ts-num">02 — SIZES AND WEIGHTS</p><h2>The range in numbers</h2>' + prof_table() +
-            '<p class="ts-note" style="margin-top: 18px">Weights and surface areas are for the bare extrusion, per meter (per foot), from our section drawings. Twist “anywhere” means the profile fits our 420 mm (16.5 in) twisting clamp.</p>', style='background: var(--ta-sand)'),
+            '<p class="ts-note" style="margin-top: 18px">Weights and surface areas are for the bare extrusion, per meter (per foot), from our section drawings. Twist “anywhere” means the profile fits our 420 mm (16.5 in) twisting clamp. For indicative spans, use the <a href="/technical/engineering/#span-checker">span checker</a>.</p>', style='background: var(--ta-sand)'),
     chapter(split(media('technical/aerofoil-profile-ends.jpg', 'Ends of twisted multi-cell aerofoil profiles', 'Ribbed aerofoil sections after twisting'),
                   '<div class="ts-text"><p class="ts-num">03 — MATERIALS</p><h2>Aluminum fins, stainless fixings</h2>' +
                   spec([['Fins', 'Extruded aluminum aerofoil with internal ribs – twisted in the T4 temper, then aged to T6'],
@@ -598,7 +621,9 @@ P['engineering'] = page('engineering',
             media('technical/fea-total-deformation.jpg', 'Finite element analysis showing total deformation of a twisted fin under load', 'Total deformation under design load', 'contain') + '</div>', style='background: var(--ta-sand)'),
     chapter(split('<div class="ts-text"><p class="ts-num">03 — SPANS</p><h2>Floor to floor, or double height</h2><p>Fins usually span floor to floor, fixed at each slab. Where a floor has large windows, fins can run double height past it.</p></div>',
                   '<div class="ts-text"><p>The span each profile can take depends on the wind load at that part of the façade, so we check every span for the site rather than quoting a single figure.</p></div>', align='end') + '<div style="margin-top: 28px">' + diagram(svg_spans()) + '</div>'),
-    chapter(split('<div class="ts-text"><p class="ts-num">04 — THE PACKAGE</p><h2>A PE-ready package</h2><p>We prepare calculations and drawings ready for review and stamping by the project’s licensed Professional Engineer, so your engineer of record starts from a complete, checked design.</p><p class="ts-note">Stamping is by the project’s licensed Professional Engineer.</p></div>',
+    chapter('<span id="span-checker"></span><p class="ts-num">04 — SPAN CHECKER</p><h2>How far can each profile span?</h2>'
+            '<div class="ts-text"><p style="max-width: 46em">Enter a design wind pressure to see an indicative maximum span for each standard profile, and whether it covers one floor or two.</p></div>' + span_tool(), style='background: var(--ta-sand)'),
+    chapter(split('<div class="ts-text"><p class="ts-num">05 — THE PACKAGE</p><h2>A PE-ready package</h2><p>We prepare calculations and drawings ready for review and stamping by the project’s licensed Professional Engineer, so your engineer of record starts from a complete, checked design.</p><p class="ts-note">Stamping is by the project’s licensed Professional Engineer.</p></div>',
                   ticks(['Load calculations for the site', 'Analysis of the profile and its connections', 'Shop drawings and connection details', 'Code check against local requirements', 'A package ready for PE review and stamping']), align='start')),
 )
 

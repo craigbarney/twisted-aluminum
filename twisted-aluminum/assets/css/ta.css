@@ -329,3 +329,20 @@ a.ts-dl{color:inherit!important;transition:border-color .2s,transform .2s}a.ts-d
 .ts-specdoc h5{font:700 15px/1.3 Inter,sans-serif;color:var(--ta-ink);margin:16px 0 6px}
 .ts-specdoc ol{margin:0;padding-left:28px}.ts-specdoc li{margin:0 0 6px}
 @media (max-width:700px){.ts-specdoc{padding:22px 18px}}
+.ts-span{background:#fff;border:1px solid var(--ta-line);border-radius:14px;padding:28px;margin-top:20px}
+.ts-span-in{display:flex;flex-wrap:wrap;gap:16px 28px;margin-bottom:22px}
+.ts-span-in label{display:flex;flex-direction:column;gap:6px;font:600 12px/1.2 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ta-mute)}
+.ts-span-in label span{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0}
+.ts-span-in input,.ts-span-in select{font:600 16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--ta-line);border-radius:8px;background:#fff;color:var(--ta-ink)}
+.ts-span-in input{width:90px}.ts-span-in b{font:600 15px Inter,sans-serif;color:var(--ta-ink)}
+.ts-span-row{display:grid;grid-template-columns:110px minmax(0,1fr) 190px 150px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ta-line);font-size:15px;color:var(--ta-body)}
+.ts-span-h{font:600 11px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ta-mute);border-bottom:2px solid var(--ta-ink)}
+.ts-span-h span:nth-child(2){grid-column:2 / 4}.ts-span-h span:nth-child(3){display:none}
+.ts-span-row b{font:800 15px Archivo,sans-serif;color:var(--ta-ink)}.ts-span-row small{display:block;font-size:12px;color:var(--ta-mute)}
+.ts-span-bar{position:relative;height:16px;background:#f1efec;border-radius:4px}
+.ts-span-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ta-cu);border-radius:4px}
+.ts-span-bar em,.ts-span-key em{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ta-ink)}
+.ts-span-key{position:relative;font-size:13px;color:var(--ta-mute);margin-top:12px}.ts-span-key em{position:relative;display:inline-block;height:14px;top:2px;margin-right:4px}
+.ts-span-c{font:700 13px Inter,sans-serif}.ts-span-c.ok2{color:#2f6b45}.ts-span-c.ok1{color:#4f7a5a}.ts-span-c.no{color:#a0471f}
+.ts-span .ts-note{margin-top:18px}
+@media (max-width:760px){.ts-span-row{grid-template-columns:90px minmax(0,1fr);}.ts-span-row>span:nth-child(3),.ts-span-row>span:nth-child(4){grid-column:2}.ts-span-h{display:none}.ts-span{padding:18px}}
