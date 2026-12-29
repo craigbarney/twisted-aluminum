@@ -113,7 +113,7 @@ function ta_header_html() {
 	ob_start();
 	?>
 <header class="ta-header">
-	<a class="ta-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( TA_URL . 'assets/img/twisted-aluminum-logo.svg' ); ?>" alt="Twisted Aluminum" width="272" height="30"><span>by Alubend</span></a>
+	<a class="ta-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( TA_URL . 'assets/img/twisted-aluminum-logo.svg' ); ?>" alt="Twisted Aluminum" width="331" height="24"><span>by Alubend</span></a>
 	<details class="ta-menu">
 		<summary aria-label="Menu"><span></span><span></span><span></span></summary>
 		<nav class="ta-nav" aria-label="Main">
@@ -183,6 +183,7 @@ add_action(
 	function () {
 		if ( ta_is_ta_page() && ! has_site_icon() ) {
 			echo '<link rel="icon" href="' . esc_url( TA_URL . 'assets/img/twisted-aluminum-icon.png' ) . '" sizes="512x512">' . "\n";
+			echo '<link rel="apple-touch-icon" href="' . esc_url( TA_URL . 'assets/img/twisted-aluminum-icon-180.png' ) . '">' . "\n";
 		}
 	}
 );

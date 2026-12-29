@@ -4,7 +4,7 @@ os.chdir('../technical'); import build as B; os.chdir('../spec')
 A='/home/claude/twisted-aluminum/twisted-aluminum/assets'
 def b64(p,mime): return f'data:{mime};base64,'+base64.b64encode(open(p,'rb').read()).decode()
 fonts=''.join(f"@font-face{{font-family:{fam};font-weight:{w};src:url({b64(f'{A}/fonts/{fam.lower()}-latin-{w}-normal.woff2','font/woff2')})}}" for fam,ws in [('Archivo',[700,800]),('Inter',[400,500,600])] for w in ws)
-logo=b64(f'{A}/img/twisted-aluminum-logo-light.png','image/png')
+logo=b64(f'{A}/img/twisted-aluminum-logo-white.png','image/png')
 hero=b64('/home/claude/twisted-aluminum/content/images/styne/styne-polished-fins.jpg','image/jpeg')
 rows=''.join(f'<tr><td><b>{n.replace("x"," × ")}</b></td><td>{B.inch(B.PROF[n]["w"])} × {B.inch(B.PROF[n]["h"])}</td><td>{"1" if c==1 else "3"}</td><td>{kg:.2f}</td><td>{kg*0.67197:.2f}</td><td>{m2:.3f}</td><td>{"Anywhere" if B.PROF[n]["w"]<=420 else "End to end"}</td></tr>' for n,kg,m2,c in B.PDATA)
 lineup=B.prof_symbols()+B.prof_lineup()

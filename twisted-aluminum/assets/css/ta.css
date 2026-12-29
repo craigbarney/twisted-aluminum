@@ -20,9 +20,9 @@ body.ta-body{margin:0;background:#fff;color:var(--ta-text);font:16px/1.55 Inter,
 /* Header */
 .ta-header{background:var(--ta-char);padding:0 5%;display:flex;align-items:center;gap:24px;min-height:76px;position:relative;z-index:20}
 .ta-brand{display:flex;align-items:center;gap:14px;flex:none}
-.ta-brand img{height:30px;width:auto}
+.ta-brand img{height:24px;width:auto}
 .ta-brand span{color:#bdbbb7;font-size:13px;letter-spacing:.04em;border-left:1px solid #555;padding-left:12px;white-space:nowrap}
-@media (max-width:520px){.ta-brand img{height:22px}.ta-brand span{display:none}}
+@media (max-width:520px){.ta-brand img{height:18px}.ta-brand span{display:none}}
 .ta-menu{flex:1}
 .ta-menu summary{list-style:none;cursor:pointer;width:44px;height:44px;margin-left:auto;display:none;flex-direction:column;justify-content:center;gap:5px;padding:10px}
 .ta-menu summary::-webkit-details-marker{display:none}
