@@ -346,3 +346,21 @@ a.ts-dl{color:inherit!important;transition:border-color .2s,transform .2s}a.ts-d
 .ts-span-c{font:700 13px Inter,sans-serif}.ts-span-c.ok2{color:#2f6b45}.ts-span-c.ok1{color:#4f7a5a}.ts-span-c.no{color:#a0471f}
 .ts-span .ts-note{margin-top:18px}
 @media (max-width:760px){.ts-span-row{grid-template-columns:90px minmax(0,1fr);}.ts-span-row>span:nth-child(3),.ts-span-row>span:nth-child(4){grid-column:2}.ts-span-h{display:none}.ts-span{padding:18px}}
+/* system and installation */
+.ts-icards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.ts-icard{background:#fff;border:1px solid var(--ta-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ts-icard figure,.ts-icard-svg{margin:0;aspect-ratio:4/3;background:#fff;border-bottom:1px solid var(--ta-line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ts-icard figure img{width:100%;height:100%;object-fit:contain;padding:12px;box-sizing:border-box}
+.ts-icard-svg svg{width:88%;height:auto}
+.ts-icard>div:last-child{padding:18px 20px 22px}.ts-icard .ts-num{margin-bottom:6px}
+.ts-icard h3{font:800 19px/1.25 Archivo,sans-serif;margin:0 0 8px;color:var(--ta-ink)}
+.ts-icard p{margin:0;font-size:15px;line-height:1.55;color:var(--ta-body)}
+.ts-pages{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.ts-pages figure{margin:0}.ts-pages img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.14),0 0 0 1px var(--ta-line)}
+.ts-pages figcaption{font-size:13px;color:var(--ta-mute);margin-top:8px;font-weight:600}
+.ts-isteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:30px}
+.ts-istep{background:#353533;border:1px solid #4a4a48;border-radius:14px;overflow:hidden}
+.ts-istep figure{margin:0;aspect-ratio:4/3;background:#fff}.ts-istep figure img{width:100%;height:100%;object-fit:contain;display:block}
+.ts-istep>div{padding:16px 18px 20px}.ts-istep b{font:800 26px/1 Archivo,sans-serif;color:var(--ta-cu);display:block;margin-bottom:8px}
+.ts-istep h3{font:800 18px/1.25 Archivo,sans-serif;color:#fff;margin:0 0 6px}.ts-istep p{margin:0;font-size:15px;line-height:1.5;color:#cfcdc9}
+@media (min-width:1100px){.ts-isteps{grid-template-columns:repeat(5,1fr)}.ts-istep h3{font-size:17px}.ts-istep p{font-size:14px}}

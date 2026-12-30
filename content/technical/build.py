@@ -447,6 +447,111 @@ def span_tool():
 # ---------- pages ----------
 P = {}
 
+
+# ---------- System and installation diagrams ----------
+def _fin(x, y, s, ang=0, cx=200, cy=28, stroke='#3d4146', fill='#e3e5e7', dash='', op=1):
+    d = PROF['400x56']['d']
+    da = f' stroke-dasharray="{dash}"' if dash else ''
+    return (f'<g transform="translate({x},{y}) rotate({ang},{cx * s},{cy * s}) scale({s})" opacity="{op}">'
+            f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{1.4 / s:.2f}"{da}/></g>')
+
+
+def _aerofoil(x, y, w, h, ang=0, fill='#e6e8ea', stroke='#6b7075', dash='', op=1, sw=1.6):
+    """Simple aerofoil outline centred at (x, y), long axis horizontal before rotation."""
+    a, b = w / 2, h / 2
+    p = (f'M {-a} 0 C {-a} {-b * 1.05} {-a * .55} {-b} 0 {-b} C {a * .55} {-b} {a} {-b * .3} {a} 0 '
+         f'C {a} {b * .3} {a * .55} {b} 0 {b} C {-a * .55} {b} {-a} {b * 1.05} {-a} 0 Z')
+    da = f' stroke-dasharray="{dash}"' if dash else ''
+    return f'<path d="{p}" transform="translate({x},{y}) rotate({ang})" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{da} opacity="{op}"/>'
+
+
+def _tag(n, x, y, r=13):
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="{CU}"/>'
+            f'<text x="{x}" y="{y + 5}" text-anchor="middle" {FONT} font-size="14" font-weight="800" fill="#fff">{n}</text>')
+
+
+def svg_system():
+    """Plan section through one fin connection: slab, box bracket, wall beam, fin bracket, fin."""
+    b = '<defs><pattern id="conc" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#e9e7e3"/>' \
+        '<circle cx="5" cy="6" r="1.6" fill="#b9b5ae"/><circle cx="15" cy="15" r="1.2" fill="#b9b5ae"/><path d="M14 4 l4 2 -4 2z" fill="#c8c4bd"/></pattern></defs>'
+    # slab
+    b += f'<rect x="20" y="392" width="960" height="70" fill="url(#conc)" stroke="#a9a59e" stroke-width="1.5"/>'
+    b += f'<text x="36" y="438" {FONT} font-size="14" font-weight="700" fill="{MUTE}">SLAB OR STRUCTURE</text>'
+    # box bracket (stainless) – base plate + two cheeks
+    b += f'<rect x="372" y="380" width="96" height="12" fill="#b8bec4" stroke="#5d646b" stroke-width="1.4"/>'
+    b += f'<rect x="378" y="296" width="10" height="84" fill="#b8bec4" stroke="#5d646b" stroke-width="1.4"/>'
+    b += f'<rect x="452" y="296" width="10" height="84" fill="#b8bec4" stroke="#5d646b" stroke-width="1.4"/>'
+    for x in (392, 448):  # anchors into slab
+        b += f'<rect x="{x - 3}" y="392" width="6" height="40" fill="#5d646b"/>'
+    # wall beam (aluminium box) sits between cheeks
+    b += f'<rect x="388" y="232" width="64" height="64" fill="#dfe2e5" stroke="#4b5157" stroke-width="2"/>'
+    b += f'<rect x="394" y="238" width="52" height="52" fill="#fff" stroke="#4b5157" stroke-width="1.2"/>'
+    # isolation sheets
+    b += f'<line x1="387" y1="298" x2="387" y2="378" stroke="{CU}" stroke-width="3"/><line x1="453" y1="298" x2="453" y2="378" stroke="{CU}" stroke-width="3"/>'
+    b += f'<line x1="392" y1="230" x2="448" y2="230" stroke="{CU}" stroke-width="3"/>'
+    # bolts through cheeks
+    b += f'<line x1="368" y1="340" x2="472" y2="340" stroke="#30353a" stroke-width="3"/>'
+    # fin bracket (T-plate) from beam to fin
+    b += f'<rect x="396" y="219" width="48" height="10" fill="#b8bec4" stroke="#5d646b" stroke-width="1.4"/>'
+    b += f'<rect x="415" y="160" width="10" height="59" fill="#b8bec4" stroke="#5d646b" stroke-width="1.4"/>'
+    # fins: centre one plus neighbours, 10 mm apart (s = 0.8 px/mm)
+    s = 0.8
+    b += '<clipPath id="sysclip"><rect x="20" y="0" width="640" height="400"/></clipPath><g clip-path="url(#sysclip)">'
+    for i, op in ((-1, .35), (1, .35)):
+        b += _fin(260 + i * 328, 115, s, op=op)
+    b += '</g>'
+    b += _fin(260, 115, s)
+    # ghost fin at 30°
+    b += _fin(260, 115, s, ang=-30, cx=200, cy=56, stroke=CU, dash='6 5')
+    b += f'<text x="560" y="52" {FONT} font-size="14" font-weight="700" fill="{CU}">fin angle set by the bracket</text>'
+    # dims
+    b += f'<line x1="486" y1="160" x2="486" y2="392" stroke="{MUTE}" stroke-width="1"/>'
+    for y in (160, 232, 392):
+        b += f'<line x1="480" y1="{y}" x2="492" y2="{y}" stroke="{MUTE}" stroke-width="1"/>'
+    b += f'<text x="498" y="201" {FONT} font-size="13" fill="{MUTE}">fin offset to suit</text>'
+    b += f'<text x="498" y="317" {FONT} font-size="13" fill="{MUTE}">set-out from slab</text>'
+    # tags
+    for n, x, y, lx, ly in ((1, 330, 360, 376, 360), (2, 330, 262, 388, 262), (3, 360, 190, 415, 190),
+                            (4, 210, 92, 262, 118), (5, 520, 252, 455, 236), (6, 330, 318, 386, 318)):
+        b += f'<line x1="{x}" y1="{y}" x2="{lx}" y2="{ly}" stroke="{INK}" stroke-width="1"/>' + _tag(n, x, y)
+    # legend
+    leg = ['Box bracket fixes to the slab', 'Aluminum wall beam', 'Fin bracket, fixed or adjustable angle',
+           'Twisted fin', 'Isolation sheet between metals', '316 stainless bolts throughout']
+    for i, t in enumerate(leg):
+        yy = 194 + i * 30
+        b += _tag(i + 1, 708, yy, 11) + f'<text x="728" y="{yy + 5}" {FONT} font-size="15" fill="{INK}">{t}</text>'
+    b += f'<text x="20" y="26" {FONT} font-size="13" font-weight="700" letter-spacing="1.5" fill="{MUTE}">PLAN SECTION · TYPICAL FIN CONNECTION</text>'
+    return svg_wrap(1000, 470, b, 'Plan section of a typical twisted fin connection: slab, box bracket, wall beam, fin bracket and fin')
+
+
+def svg_angles():
+    """Fixed-angle brackets, plan view."""
+    b = ''
+    for i, ang in enumerate((0, 11, 23, 34, 45)):
+        ox = 10 + i * 196
+        b += f'<rect x="{ox}" y="10" width="180" height="200" rx="12" fill="#f6f5f2"/>'
+        b += f'<rect x="{ox + 72}" y="150" width="36" height="36" fill="#dfe2e5" stroke="#4b5157" stroke-width="1.6"/>'
+        b += f'<rect x="{ox + 86}" y="112" width="8" height="38" fill="#b8bec4" stroke="#5d646b" stroke-width="1.2"/>'
+        if ang:
+            b += _aerofoil(ox + 90, 100, 140, 21, 0, fill='none', stroke='#b3b0aa', dash='4 4', sw=1.2)
+        b += _aerofoil(ox + 90, 100, 140, 21, -ang, stroke='#3d4146')
+        b += f'<text x="{ox + 90}" y="50" text-anchor="middle" {FONT} font-size="26" font-weight="800" fill="{CU}">{ang}°</text>'
+    return svg_wrap(990, 220, b, 'Fixed-angle fin brackets at 0, 11, 23, 34 and 45 degrees')
+
+
+def svg_concealed():
+    """Concealed bracket idea: block inside the fin's centre cell, plate to the wall."""
+    b = f'<rect x="10" y="150" width="300" height="16" fill="url(#conc2)" stroke="#a9a59e"/>'
+    b = ('<defs><pattern id="conc2" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#e9e7e3"/>'
+         '<circle cx="4" cy="5" r="1.3" fill="#b9b5ae"/></pattern></defs>' + b)
+    b += _aerofoil(160, 52, 240, 40, 0, stroke='#3d4146')
+    b += f'<line x1="130" y1="34" x2="130" y2="70" stroke="#9aa0a6" stroke-width="1.2"/><line x1="190" y1="34" x2="190" y2="70" stroke="#9aa0a6" stroke-width="1.2"/>'
+    b += f'<polygon points="140,40 180,44 180,62 140,66" fill="{CU}" opacity=".9"/>'
+    b += f'<rect x="155" y="66" width="10" height="56" fill="#b8bec4" stroke="#5d646b"/>'
+    b += f'<rect x="132" y="122" width="56" height="10" fill="#b8bec4" stroke="#5d646b"/><rect x="132" y="132" width="56" height="18" fill="#dfe2e5" stroke="#5d646b"/>'
+    return svg_wrap(320, 172, b, 'Concealed bracket: a tapered block inside the fin with a single plate back to the wall')
+
+
 P['technical'] = page('technical',
     hero('styne/styne-polished-fins.jpg', 'Light running along twisted aluminum fins', 'Technical guide', 'Twisted aluminum, specified properly',
          'Everything an architect, engineer or contractor needs – how twisting works, the profiles, jointing, engineering, finishes, and how the parts are made and shipped.'),
@@ -627,35 +732,101 @@ P['engineering'] = page('engineering',
                   ticks(['Load calculations for the site', 'Analysis of the profile and its connections', 'Shop drawings and connection details', 'Code check against local requirements', 'A package ready for PE review and stamping']), align='start')),
 )
 
+def isteps(items):
+    out = ''
+    for i, (im, alt, h, t) in enumerate(items, 1):
+        out += f'<div class="ts-istep"><figure>{img(im, alt)}</figure><div><b>{i:02d}</b><h3>{h}</h3><p>{t}</p></div></div>'
+    return f'<div class="ts-isteps">{out}</div>'
+
+
+def pagethumbs(items):
+    return '<div class="ts-pages">' + ''.join(f'<figure>{img(im, alt)}<figcaption>{c}</figcaption></figure>' for im, alt, c in items) + '</div>'
+
+
+def icards(items):
+    out = ''
+    for it in items:
+        top = f'<figure>{img(it["img"], it["alt"])}</figure>' if it.get('img') else f'<div class="ts-icard-svg">{it["svg"]}</div>'
+        tag = f'<p class="ts-num">{it["tag"]}</p>' if it.get('tag') else ''
+        out += f'<div class="ts-icard">{top}<div>{tag}<h3>{it["h"]}</h3><p>{it["p"]}</p></div></div>'
+    return f'<div class="ts-icards">{out}</div>'
+
+
 P['system-and-installation'] = page('system-and-installation',
     hero('plugin:carpark-fins-test-build.jpg', 'Test build of twisted fins inside the factory', '', 'System and installation',
-         'Every twisted profile ships with the brackets and fixings to install it, designed together so the system goes up as engineered.'),
+         'Fins, brackets, beams and fixings designed together, and shipped with a step-by-step installation guide written for your project.'),
     tnav('system-and-installation'),
-    chapter(split(media('technical/connection-detail-drawing.jpg', 'Exploded connection drawing of a twisted fin bracket', 'Typical connection detail', 'contain tall'),
-                  text('01 — ONE SYSTEM', 'Fins, brackets and fixings designed together',
-                       'Brackets are 316L stainless steel. <strong>Variable brackets</strong> take up site tolerances and suit different wall fixings. <strong>Fixed brackets</strong> are designed and engineered to suit a specific fixing point.',
-                       'Every component is marked and matched, so the crew can work quickly and accurately.'))),
-    chapter('<p class="ts-num">02 — COMPONENTS</p><h2>What is in the box</h2>' + cards([
-        {'h': 'Structure connectors', 'p': 'Fix the system back to the slab or structure.'},
-        {'h': 'Support beams', 'p': 'Carry the profiles; connectors align beam to beam.'},
-        {'h': 'Base bracket', 'p': 'Locates each profile at its starting level.'},
-        {'h': 'Angled profile brackets', 'p': 'Set fin angles such as 0°, 15°, 30° and 45°.'},
-        {'h': 'Alignment guide', 'p': 'Keeps every profile true during installation.'},
-        {'h': 'End caps', 'p': 'Close profile and beam ends neatly.'},
-        {'h': '316L stainless fixings', 'p': 'Bolts, washers and nuts for each connection, in marine-grade 316L.'},
-        {'h': 'Isolation sheets', 'p': 'Separate dissimilar metals against galvanic corrosion.'},
+    facts([('Brackets', '316L stainless steel'), ('Wall beams', 'Aluminum box section'), ('Fixings', '316 (A4) stainless'), ('Isolation', 'Rubber sheets at every joint'), ('Guide', 'Written for each project')]),
+    chapter('<p class="ts-num">01 — ONE SYSTEM</p><h2>How a twisted fin wall goes together</h2>'
+            '<div class="ts-text"><p style="max-width: 46em">Box brackets fix back to the slab. Aluminum wall beams run between them. Fin brackets set the angle of each fin and carry it, and rubber isolation sheets separate every stainless-to-aluminum contact. The set-out from the slab and the gap behind the fins are worked out for each project.</p></div>'
+            + diagram(svg_system(), 'Typical arrangement. Bracket sizes, set-out and fixings are engineered for each project and shown in its drawings and guide.')),
+    chapter('<p class="ts-num">02 — WHAT IS IN THE BOX</p><h2>Every part numbered, every fixing counted</h2>' + cards([
+        {'big': '1', 'h': 'Box brackets', 'p': 'Stainless brackets that connect the wall beams to the slab, with slotted holes to take up site tolerances.'},
+        {'big': '2', 'h': 'Wall beams and connectors', 'p': 'Aluminum box-section beams at each fixing level. Beam connectors align them end to end.'},
+        {'big': '3', 'h': 'Fin brackets', 'p': 'Set each fin at its design angle. Separate brackets for the straight and twisted parts of a fin.'},
+        {'big': '4', 'h': 'Fins and end caps', 'p': 'Twisted fins, numbered by position, with matching aluminum end caps.'},
+        {'big': '5', 'h': 'Alignment guide', 'p': 'A jig that keeps every fin true and evenly spaced while the brackets are tightened.'},
+        {'big': '6', 'h': 'Isolation sheets and fixings', 'p': 'Rubber isolation sheets plus every bolt, rivet nut, washer and nut, with about 10% spare.'},
     ]), style='background: var(--ta-sand)'),
-    chapter('<p class="ts-num">03 — INSTALLATION</p><h2>Five steps on site</h2>' + steps([
-        ('Connectors', 'Fix the structure connectors to the slab.'),
-        ('Beams', 'Mount the support beams, with isolation sheets between dissimilar metals.'),
-        ('Base brackets', 'Set the base brackets at the starting level.'),
-        ('Profiles', 'Connect each profile and align it with the guide.'),
-        ('Finish off', 'Fix the angled brackets, then the end caps.'),
-    ]), cls='ts-dark'),
+    chapter('<p class="ts-num">03 — BRACKETS</p><h2>Fixed angle, adjustable or concealed</h2>'
+            '<div class="ts-text"><p style="max-width: 46em">The bracket sets the angle of the fin and decides how much of the fixing shows. We design it around your fin, your structure and how visible the back of the wall will be.</p></div>'
+            + diagram(svg_angles(), 'Fixed-angle brackets hold each fin at an exact angle, so the pattern goes up exactly as designed. These five angles come from one project; any angle can be made.')
+            + '<div style="margin-top: 28px">' + icards([
+                {'img': 'install/fin-bracket-family.jpg', 'alt': 'Fixed-angle stainless fin bracket', 'tag': 'FIXED ANGLE', 'h': 'Fixed-angle brackets',
+                 'p': 'One bracket per angle, marked and matched to fin positions. Fast to install and impossible to set at the wrong angle.'},
+                {'img': 'install/adjustable-fin-bracket.jpg', 'alt': 'Adjustable fin bracket with slotted holes', 'tag': 'ADJUSTABLE', 'h': 'Adjustable brackets',
+                 'p': 'Slotted holes take up site tolerances and let the fin be fine-tuned. They can be kept behind the fin, out of sight.'},
+                {'img': 'install/adjustable-wall-bracket.jpg', 'alt': 'Stainless box bracket connecting the wall beam to the slab', 'tag': 'TO THE STRUCTURE', 'h': 'Box brackets',
+                 'p': 'Designed around the set-out the façade needs, fixed to concrete, steel or the curtain wall structure.'},
+                {'svg': svg_concealed(), 'tag': 'CONCEALED', 'h': 'Concealed brackets',
+                 'p': 'A tapered block inside the fin with a single plate back to the wall, for interiors and close-up work where no fixings should show.'},
+            ]) + '</div>'),
+    chapter(split(media('technical/connection-detail-drawing.jpg', 'A façade engineer’s connection drawing using an Alubend twisted profile', 'A façade engineer’s concealed connection, designed around our profile', 'contain tall'),
+                  text('04 — YOUR DETAIL', 'Working to your engineer’s design',
+                       'Some façade contractors prefer to design their own connection. This drawing is one of them: an internal tapered block, aluminum brackets and countersunk stainless fixings, all built around our profile.',
+                       'We can supply the fins machined to suit a detail like this, or make the brackets to your drawings. Send us your detail and we will tell you what it takes.')), style='background: var(--ta-sand)'),
+    chapter('<div class="ts-split" style="align-items: start"><div class="ts-text"><p class="ts-num">05 — THE INSTALLATION GUIDE</p><h2>A guide written for every project</h2>'
+            '<p>Each project ships with its own installation guide, based on the system as it was engineered and trial-assembled. It is written for the crew on site: pictures first, a few words per step.</p>'
+            + ticks(['A description of the system and the fin types on the job', 'A numbered parts list, matching the labels on the parts',
+                     'Every fixing with its size, material and quantity', 'The tools and safety equipment needed',
+                     'Step-by-step assembly, with a 3D view of every step', 'The order to install the fins in, top to bottom, by length']) +
+            '</div>' + pagethumbs([
+                ('install/jll-guide-cover.jpg', 'Cover of an Alubend twisted solar shade installation guide', 'Cover'),
+                ('install/jll-guide-parts.jpg', 'Numbered parts list page of an installation guide', 'Parts list'),
+                ('install/jll-guide-brackets-fixings.jpg', 'Fin brackets and fixings page of an installation guide', 'Brackets and fixings'),
+                ('install/jll-guide-steps.jpg', 'Assembly step page of an installation guide', 'Assembly steps'),
+            ]) + '</div><p class="ts-note" style="margin-top: 20px">Pages from the guide for a 420 mm (16.5 in) twisted solar shade.</p>'),
+    chapter('<p class="ts-num">06 — STEP BY STEP</p><h2>A typical installation, in ten steps</h2>'
+            '<p style="max-width: 46em; color: #cfcdc9">From the guide for a 420 mm (16.5 in) twisted solar shade, where each fin has a straight section and a twisted section. Your project’s guide follows the same pattern for its own system.</p>'
+            + isteps([
+                ('install/jll-step-01.jpg', 'Fin-to-beam connector fixed to the wall beam', 'Connectors to the beams', 'Fix the beam-to-fin connectors to the wall beams, with hex bolts, lock washers and washers.'),
+                ('install/jll-step-02.jpg', 'Connector for twisted fins fixed to the wall beam', 'Connectors for twisted fins', 'Fit the connectors for the twisted fins to their beams in the same way.'),
+                ('install/jll-step-03.jpg', 'Box bracket fixed to the wall beam', 'Box brackets', 'Fix the box brackets to the beams, ready to connect the beams to the slab.'),
+                ('install/jll-step-04.jpg', 'Fin bracket and end cap on the straight fin', 'Brackets on straight fins', 'Fit the 0° fin bracket to each straight fin.'),
+                ('install/jll-step-05.jpg', 'Fin bracket bolted to the straight fin', 'Twisted-position brackets', 'Fit the 0° brackets for the twisted position to the straight fins.'),
+                ('install/jll-step-06.jpg', 'Angled fin brackets with rubber isolation sheets on a straight fin', 'Angled brackets', 'Add the angled brackets up the fin, with a rubber isolation sheet behind each one.'),
+                ('install/jll-step-07.jpg', 'Angled fin brackets on a twisted fin', 'Brackets on twisted fins', 'Fit the angled brackets to the twisted fins, again over isolation sheets.'),
+                ('install/jll-step-08.jpg', 'Bracket fitted to an off-center twisted fin', 'Off-center twists', 'Fit the 45° brackets to the off-center twisted fins.'),
+                ('install/jll-step-09.jpg', 'Aluminum plate joining a straight fin to a twisted fin', 'Join the sections', 'Join each twisted fin to its straight fin with an aluminum connecting plate.'),
+                ('install/jll-step-10.jpg', 'Fin bracket bolted to the beam connector', 'Hang the fins', 'Bolt each fin to the beam connectors, working from the top of the wall down in fin-length order.'),
+            ]), cls='ts-dark'),
+    chapter(split('<div class="ts-text"><p class="ts-num">07 — FIXINGS SCHEDULE</p><h2>Every fixing, sized and counted</h2>'
+                  '<p>All fixings are 316 (A4) stainless steel. Blind fixings such as rivet nuts and Hollo-Bolts mean the crew only needs access from one side.</p>'
+                  '<p>On one recent project with 2,639 fins, that came to more than 300,000 fixings, packed by type with 10% spare.</p></div>',
+                  spec([['Fin to fin bracket', 'M10 rivet nuts in the fin, M10 × 25 hex screws, flat and lock washers'],
+                        ['Fin bracket to beam', 'M10 × 30 hex screws with washers and nuts, or M10 × 50 Hollo-Bolts'],
+                        ['Beam to box bracket', 'M10 × 50 Hollo-Bolts'],
+                        ['Beam to beam', 'M10 × 50 Hollo-Bolts through the beam connectors'],
+                        ['End caps', 'M6 × 25 countersunk screws'],
+                        ['Between metals', 'Rubber isolation sheets']], ['Connection', 'Typical fixings']), align='start')),
+    chapter(split(media('install/jll-mockup-fins.jpg', 'Full-height mock-up of twisted fins inside the Alubend factory', 'Full-height mock-up, assembled in our factory', 'tall'),
+                  text('08 — PROVEN FIRST', 'Trial-assembled before it ships',
+                       'On larger projects we build a full-height mock-up in our factory, with the real brackets, beams and fixings.',
+                       'Anything awkward is fixed before it reaches site. On one project the mock-up led us to hide the fin brackets behind the fins, add slotted holes, and change the wall bracket to suit the set-out the customer needed.'), rev=True)),
     chapter(split(media('plugin:carpark-fins-polished-2.jpg', 'Polished twisted fins installed on a car park', 'Installed and aligned', 'tall'),
-                  text('04 — WHO DOES WHAT', 'We supply, your contractor installs',
-                       'Every system ships with a step-by-step installation guide written for that project.',
-                       'Large projects can be trial-assembled in our factory first, so the fit is proven before anything goes to site.'), rev=True)),
+                  text('09 — WHO DOES WHAT', 'We supply, your contractor installs',
+                       'We design, make and trial-assemble the system, then ship it numbered and packed by area, with the guide.',
+                       'Your façade contractor installs it, following the guide.')), style='background: var(--ta-sand)'),
 )
 
 SW = lambda items: '<div class="ts-swatches">' + ''.join(f'<div><i style="background: {c}"></i><span>{n}</span></div>' for n, c in items) + '</div>'
