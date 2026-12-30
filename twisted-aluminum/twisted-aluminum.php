@@ -3,7 +3,7 @@
  * Plugin Name:       Twisted Aluminum by Alubend
  * Plugin URI:        https://www.twistedaluminum.com/
  * Description:       The Twisted Fin Wall Designer, customer accounts with saved designs, quote requests and the staff quote list for twistedaluminum.com.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Alubend USA LLC
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TA_VERSION', '1.5.2' );
+define( 'TA_VERSION', '1.5.3' );
 define( 'TA_FILE', __FILE__ );
 define( 'TA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TA_URL', plugin_dir_url( __FILE__ ) );
