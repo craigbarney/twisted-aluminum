@@ -822,6 +822,7 @@ function carSide(c,x,y,len0,col,flip,type){ const {g,X,Y,sc}=c, T=c.T, ct=CAR_TY
     g.fillStyle=T('#30353a'); g.beginPath(); g.arc(wx,wy,50*sc,0,7); g.fill(); }
   g.fillStyle=T('rgba(255,244,214,.95)'); g.fillRect(...P(0.975,760),-60*sc*s,90*sc); g.fillStyle=T('rgba(190,30,30,.95)'); g.fillRect(...P(0.005,ct.body[2][1]-40),70*sc*s,110*sc);
   g.fillStyle=T(mixc(col,'#000000',0.35)); g.fillRect(...P(0.70,ct.win[3][1]+60),-90*sc*s,80*sc); }
+const CARPARK_PHOTO='/wp-content/uploads/2026/12/carpark-storey-scaled.jpg';
 function carparkLevels(H){ let L=DS.fix&&DS.fix.type==='carpark'?deckLevels(DS.fix,H):null;
   if(!L||L.length<2){ if(H<9000){ const step=H>=2600?H:H*Math.ceil(2600/H), n=Math.max(3,Math.ceil(9000/step-0.01)); L=[]; for(let i=0;i<=n;i++) L.push(step*i); return L; }
     const n=Math.max(1,Math.round(H/3000)); L=[]; for(let i=0;i<=n;i++) L.push(H*i/n); }
@@ -829,6 +830,12 @@ function carparkLevels(H){ let L=DS.fix&&DS.fix.type==='carpark'?deckLevels(DS.f
 function paintCarpark(c,layer){ if(layer!=='back') return; if(c.style!=='line'){ const T0=s=>s, V0=c.V; c={...c,T:T0,V:(x0,y0,x1,y1,c0,c1)=>{ const gr=c.g.createLinearGradient(0,c.Y(y1),0,c.Y(y0)); gr.addColorStop(0,c0); gr.addColorStop(1,c1); return gr; },R:(x0,y0,x1,y1,f)=>{ c.g.fillStyle=f; c.g.fillRect(c.X(x0),c.Y(y1),(x1-x0)*c.sc,(y1-y0)*c.sc); }}; } const {g,X,Y,sc,xa,xb,ya,yb,R,V}=c, T=c.T, H=c.ceil, r=rng(9);
   const L=carparkLevels(c.finH||H);
   const top=L[L.length-1]+1100; const sg=g.createLinearGradient(0,Y(yb),0,Y(top)); sg.addColorStop(0,T('#b9d1e6')); sg.addColorStop(1,T('#e8eff5')); g.fillStyle=sg; g.fillRect(X(xa),Y(yb),(xb-xa)*sc,(yb-top)*sc);
+  const cpImg=getImg('carpark-photo',CARPARK_PHOTO);
+  if(cpImg){ // real photo of one open deck (cars, barrier, columns), tiled at car scale: about 85 px per metre across
+    const sx=0, sy=cpImg.naturalHeight*0.453, sw=cpImg.naturalWidth, sh=cpImg.naturalHeight*0.203, realW=sw/cpImg.naturalWidth*30100;
+    for(let i=0;i<L.length-1;i++){ const fl=L[i]+(i===0?0:120), soff=L[i+1]-280;
+      const off=((i*0.37)%1)*realW; for(let x=xa-((xa-off)%realW+realW)%realW; x<xb; x+=realW) g.drawImage(cpImg,sx,sy,sw,sh,X(x),Y(soff),realW*sc+0.6,(soff-fl)*sc+0.6); }
+  } else {
   for(let i=0;i<L.length-1;i++){ const y0=L[i], y1=L[i+1], fl=y0+(i===0?0:120), soff=y1-280;
     R(xa,fl,xb,soff,V(0,fl,0,soff,'#2b3036','#1a1e22'));                      // deck interior
     for(let x=Math.floor(xa/2600)*2600+1300;x<xb;x+=2600) R(x-600,soff-60,x+600,soff-20,T('rgba(255,250,235,.95)'));
@@ -837,6 +844,7 @@ function paintCarpark(c,layer){ if(layer!=='back') return; if(c.style!=='line'){
     // low barrier: posts and two steel rails, so the cars stay visible
     for(let px=Math.floor(xa/1500)*1500;px<xb;px+=1500) R(px-25,fl,px+25,fl+1050,T('#6f757b'));
     R(xa,fl+1000,xb,fl+1060,T('#8b9197')); R(xa,fl+550,xb,fl+580,T('#6f757b'));
+  }
   }
   for(let i=1;i<L.length;i++){ const y=L[i]; R(xa,y-280,xb,y+120,V(0,y-280,0,y+120,'#c9c7c1','#b3b1ab')); R(xa,y-300,xb,y-280,T('rgba(0,0,0,.25)')); }  // slab edges, level with the fixings
   const yt=L[L.length-1]; R(xa,yt+120,xb,yt+1100,V(0,yt+120,0,yt+1100,'#c9c7c1','#bdbbb5')); R(xa,yt+1100,xb,yt+1160,T('#9d9b95'));
